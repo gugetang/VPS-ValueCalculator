@@ -150,7 +150,7 @@ $('shotCopy').onclick=async e=>{try{const b=await shotBlob();const fd=new FormDa
  const r=await fetch('/api/upload',{method:'POST',body:fd});const j=await r.json();
  const url=(j.links&&j.links.direct)||j.url||j.link||(j.data&&(j.data.url||j.data.link))||'';
  if(!url)throw new Error(JSON.stringify(j));
- const L=j.links||{};const rows=[['原图链接',L.direct||url],['Markdown',L.markdown||('![]('+url+')')],['HTML',L.html||('<img src="'+url+'">')],['论坛链接',L.bbcode||('[img]'+url+'[/img]')]];
+ const L=j.links||{};const rows=[['原图链接',L.direct||url],['Markdown',L.markdown||('![]('+url+')')],['Html',L.html||('<img src="'+url+'">')],['BBcode',L.bbcode||('[img]'+url+'[/img]')]];
  $('imgLink').innerHTML=rows.map(r=>'<div style="display:flex;gap:8px;align-items:center;margin:6px 0;text-align:left"><span style="flex:0 0 76px;font-weight:700">'+r[0]+'</span><input readonly value="'+r[1].replace(/"/g,'&quot;')+'" style="flex:1;min-width:0;padding:8px;font-size:13px" onclick="this.select()"><button style="width:auto;margin:0;padding:8px 12px" onclick="navigator.clipboard.writeText(this.previousElementSibling.value);this.textContent=\'已复制\'">复制</button></div>').join('');
  await navigator.clipboard.writeText(url);
  e.target.textContent=I18N[lang].shotCopied;setTimeout(()=>e.target.textContent=I18N[lang].shotCopy,1500)}catch(err){$('imgLink').textContent='上传失败：'+err.message}};
