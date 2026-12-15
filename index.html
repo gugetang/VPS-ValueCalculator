@@ -7,7 +7,7 @@
 .result{background:linear-gradient(160deg,rgba(22,163,74,.72),rgba(16,185,129,.62));color:#fff}
 label{display:block;font-size:13px;color:#6b7280;margin:14px 0 6px}label:first-child{margin-top:0}
 input,select{width:100%;padding:11px 12px;border:1px solid rgba(34,197,94,.45);border-radius:10px;font-size:16px;background:rgba(255,255,255,.65);color:#111827}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.radios{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.radios label{display:flex;align-items:center;gap:4px;margin:0;font-size:15px;color:inherit;cursor:pointer;padding:8px 14px;border:1px solid rgba(34,197,94,.55);border-radius:10px;background:rgba(255,255,255,.5)}.radios label:has(input:checked){background:#22c55e;color:#fff;border-color:#22c55e;font-weight:700}.radios input{display:none}.radios select{width:auto;flex:1;min-width:90px;padding:8px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.radios{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.radios label{display:flex;align-items:center;gap:4px;margin:0;font-size:15px;color:inherit;cursor:pointer;padding:8px 14px;border:1px solid rgba(34,197,94,.55);border-radius:10px;background:rgba(255,255,255,.5)}.radios label:has(input:checked){background:#22c55e;color:#fff;border-color:#22c55e;font-weight:700}.radios input{display:none}.radios select{width:auto;flex:1;min-width:90px;padding:8px}.radios select.filled{background:#22c55e;color:#fff;border-color:#22c55e;font-weight:700}.feeRadios{flex-wrap:nowrap}.feeRadios label{padding:8px 10px;white-space:nowrap}
 .big{font-size:40px;font-weight:800;margin:6px 0}.lbl{opacity:.85;font-size:13px}
 .kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.22);font-size:15px}
 .bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin:10px 0 4px}.bar i{display:block;height:100%;background:#fff;border-radius:99px}
@@ -50,7 +50,7 @@ html[data-theme=light] input,html[data-theme=light] select{background:rgba(255,2
 <div class="row"><div><label data-i18n="premium">溢价（结算币种）</label><input id="premium" type="number" value="0" step="any"></div>
 <div><label data-i18n="deal">成交价（结算币种）</label><input id="deal" type="number" step="any" placeholder="自动"></div></div>
 <div class="row"><div><label data-i18n="fee">中介费（结算币种）</label><input id="fee" type="number" value="0" min="0" step="any"></div>
-<div><label data-i18n="feeWho">中介费承担</label><div class="radios" style="padding:11px 0">
+<div><label data-i18n="feeWho">中介费承担</label><div class="radios feeRadios" style="padding:11px 0">
 <label><input type="radio" name="feeR" value="seller" checked><span data-i18n="feeSeller">卖家付</span></label>
 <label><input type="radio" name="feeR" value="buyer"><span data-i18n="feeBuyer">买家付</span></label>
 <label><input type="radio" name="feeR" value="split"><span data-i18n="feeSplit">平摊</span></label>
@@ -127,7 +127,7 @@ for(const id of['price','cur','cycle','customDays','expiry','trade','settle','fe
 $('copy').onclick=async()=>{const t=I18N[lang].copyText($('price').value,$('cur').value,$('expiry').value,$('days').textContent,$('remain').textContent,$('dealOut').textContent);
  try{await navigator.clipboard.writeText(t);$('copy').textContent=I18N[lang].copied}catch(e){prompt('Copy:',t)}};
 document.querySelectorAll('input[name=feeR]').forEach(r=>r.addEventListener('change',calc));
-document.querySelectorAll('input[name=cycleR]').forEach(r=>r.addEventListener('change',()=>{$('cycle').value=r.value;calc()}));
+document.querySelectorAll('input[name=cycleR]').forEach(r=>r.addEventListener('change',()=>{$('cycle').value=r.value;$('cycle').classList.remove('filled');calc()}));
 $('cycle').addEventListener('change',()=>{document.querySelectorAll('input[name=feeR]').forEach(r=>r.addEventListener('change',calc));
 document.querySelectorAll('input[name=cycleR]').forEach(r=>r.checked=r.value===$('cycle').value)});
 $('cycle').value='365';
