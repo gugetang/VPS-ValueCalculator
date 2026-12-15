@@ -121,7 +121,6 @@ func main() {
 
 	http.HandleFunc("/api/auth-status", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		email,_ := loadAdmin()
 		json.NewEncoder(w).Encode(map[string]bool{"loginRequired": true, "setupRequired": false})
 	})
 	http.HandleFunc("/api/setup", func(w http.ResponseWriter, r *http.Request) {
