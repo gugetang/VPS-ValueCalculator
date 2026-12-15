@@ -122,7 +122,7 @@ func main() {
 			json.NewEncoder(w).Encode(map[string]string{"error": "POST only"})
 			return
 		}
-		key := os.Getenv("NODEIMAGE_API_KEY")
+		key := r.Header.Get("X-Nodeimage-Key"); if key=="" { key = os.Getenv("NODEIMAGE_API_KEY") }
 		if key == "" {
 			w.WriteHeader(http.StatusServiceUnavailable)
 			json.NewEncoder(w).Encode(map[string]string{"error": "NODEIMAGE_API_KEY not set"})
@@ -172,7 +172,8 @@ func main() {
 		pw, _ := mw.CreateFormFile("image", "image"+ext)
 		pw.Write(data)
 		mw.Close()
-		req, _ := http.NewRequest("POST", "https://api.nodeimage.com/api/upload", &buf)
+		apiURL := r.Header.Get("X-Nodeimage-Url"); if apiURL=="" { apiURL = "https://api.nodeimage.com/api/upload" }
+		req, _ := http.NewRequest("POST", apiURL, &buf)
 		req.Header.Set("X-API-Key", key)
 		req.Header.Set("Content-Type", mw.FormDataContentType())
 		resp, err := (&http.Client{Timeout: 30 * time.Second}).Do(req)
