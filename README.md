@@ -23,9 +23,9 @@ docker compose up -d
 ```
 打开 http://<服务器IP>:6699
 
-## 直接运行
+## 直接运行（Go）
 ```bash
-node server.js  # 默认端口 6699，可用 PORT 环境变量改
+go run .  # 默认端口 6699，可用 PORT 环境变量改
 ```
 作者 Alilang
 
@@ -33,4 +33,4 @@ node server.js  # 默认端口 6699，可用 PORT 环境变量改
 ```bash
 docker buildx build --platform linux/amd64,linux/arm64 -t <你的镜像名> --push .
 ```
-基础镜像 node:22-alpine 官方支持 amd64/arm64，无需改代码。
+Go 单二进制，GitHub Actions 自动构建 amd64/arm64 多架构镜像。
