@@ -1,0 +1,7 @@
+services:
+  vps-value-calculator:
+    build: .
+    container_name: vps-value-calculator
+    restart: unless-stopped
+    ports:
+      - "6666:8080"

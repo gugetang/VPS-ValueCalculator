@@ -1,15 +1,21 @@
 # VPS 剩余价值计算器
 
-续费价 + 币种 + 周期 + 到期日，实时算剩余价值。溢价/成交价双向联动，结算币种可选，汇率来自 Google Finance 实时报价（服务端抓取，缓存 5 分钟）。
+续费价 + 币种 + 周期 + 到期日，实时算剩余价值。溢价/成交价双向联动，结算币种可选，半透明磨砂玻璃、绿色按钮/边框，暗色/亮色/跟随系统，中英切换，汇率来自 Google Finance 实时报价（服务端抓取，缓存 5 分钟）。
 
 ## Docker 部署
 ```bash
 docker build -t vps-value-calc .
-docker run -d --name vps-value-calc --restart unless-stopped -p 8080:8080 vps-value-calc
+docker run -d --name vps-value-calc --restart unless-stopped -p 6666:6666 vps-value-calc
 ```
+或用 Compose：
+```bash
+docker compose up -d --build
+```
+打开 http://<服务器IP>:6666
+
 ## 直接运行
 ```bash
-PORT=8080 node server.js
+node server.js  # 默认端口 6666，可用 PORT 环境变量改
 ```
 作者 Alilang
 
