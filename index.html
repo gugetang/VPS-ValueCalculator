@@ -57,6 +57,7 @@ html[data-theme=light] input,html[data-theme=light] select{background:rgba(255,2
 </div></div></div>
 <div class="row"><div><label data-i18n="rate">汇率（1 续费币种 = ? 结算币种）</label><input id="rate" type="number" step="any" readonly style="color:#16a34a;font-weight:700"></div>
 <div><label data-i18n="settle">结算币种</label><select id="settle"></select></div></div>
+<div class="note" id="rateNote" style="color:#16a34a">汇率获取中…</div>
 </section>
 <section class="card result">
 <div class="lbl" data-i18n="remain">剩余价值</div><div class="big" id="remain">—</div>
@@ -70,7 +71,6 @@ html[data-theme=light] input,html[data-theme=light] select{background:rgba(255,2
 <div class="kv"><span data-i18n="buyerPay">买家实付</span><b id="buyerPay">—</b></div>
 <div class="kv"><span data-i18n="sellerGet">卖家实收</span><b id="sellerGet">—</b></div>
 <button id="copy" data-i18n="copy">复制交易文本</button>
-<div class="note" id="rateNote">汇率获取中…</div>
 </section></div></div>
 <script>
 const CURS=['CNY','USD','EUR','GBP','JPY','HKD','TWD','AUD','CAD','SGD','CHF','KRW'];
