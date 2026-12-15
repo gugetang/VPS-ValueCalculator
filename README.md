@@ -1,6 +1,6 @@
 # VPS 剩余价值计算器
 
-续费价 + 币种 + 周期 + 到期日，实时算剩余价值。溢价/成交价双向联动，结算币种可选，半透明磨砂玻璃、绿色按钮/边框，暗色/亮色/跟随系统，中英切换，汇率来自 Google Finance 实时报价（服务端抓取，缓存 5 分钟）。
+续费价 + 币种 + 周期 + 到期日，实时算剩余价值。溢价/成交价双向联动，结算币种可选，半透明磨砂玻璃、绿色按钮/边框，暗色/亮色/跟随系统，中英切换，汇率来自 Google Finance 实时报价（服务端抓取，缓存 5 分钟）。「复制图片」可接入 Nodeimage 图床，生成原图 / Markdown / Html / BBcode 四种链接（需配置密钥，见下）。
 
 ## Docker 部署
 ```bash
@@ -17,7 +17,11 @@ services:
     init: true
     ports:
       - "6699:6699"
+    environment:
+      # 可选：填 Nodeimage API 密钥后「复制图片」会上传图床并生成链接；不填则该功能不可用
+      - NODEIMAGE_API_KEY=
 ```
+图床密钥在 https://www.nodeimage.com/ 申请，只放服务器环境变量，不要写进代码或提交到仓库。上传接口有基础防刷：单 IP 每小时最多 60 次、单图最大 10MB、仅 png/jpg/gif/webp。
 ```bash
 docker compose up -d
 ```

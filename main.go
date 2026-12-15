@@ -7,8 +7,10 @@ import (
 	"fmt"
 	"mime/multipart"
 	"io"
+	"net"
 	"net/http"
 	"os"
+	"strings"
 	"regexp"
 	"strconv"
 	"sync"
@@ -25,6 +27,44 @@ var (
 	cached map[string]float64
 	cachedAt time.Time
 )
+
+// 上传接口公开可达（用的是部署者的图床密钥），做基础防刷：单 IP 每小时最多 60 次
+var (
+	uploadMu   sync.Mutex
+	uploadHits = map[string][]time.Time{}
+)
+
+func allowUpload(ip string) bool {
+	uploadMu.Lock()
+	defer uploadMu.Unlock()
+	cutoff := time.Now().Add(-time.Hour)
+	hits := uploadHits[ip][:0]
+	for _, t := range uploadHits[ip] {
+		if t.After(cutoff) {
+			hits = append(hits, t)
+		}
+	}
+	if len(hits) >= 60 {
+		uploadHits[ip] = hits
+		return false
+	}
+	uploadHits[ip] = append(hits, time.Now())
+	return true
+}
+
+func imageExt(b []byte) string {
+	switch {
+	case len(b) > 8 && bytes.Equal(b[:8], []byte{0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n'}):
+		return ".png"
+	case len(b) > 3 && b[0] == 0xff && b[1] == 0xd8 && b[2] == 0xff:
+		return ".jpg"
+	case len(b) > 6 && (string(b[:6]) == "GIF87a" || string(b[:6]) == "GIF89a"):
+		return ".gif"
+	case len(b) > 12 && string(b[:4]) == "RIFF" && string(b[8:12]) == "WEBP":
+		return ".webp"
+	}
+	return ""
+}
 
 func fetchRates() (map[string]float64, int64, error) {
 	mu.Lock()
@@ -76,27 +116,61 @@ func main() {
 		})
 	})
 	http.HandleFunc("/api/upload", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method != http.MethodPost {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			json.NewEncoder(w).Encode(map[string]string{"error": "POST only"})
+			return
+		}
 		key := os.Getenv("NODEIMAGE_API_KEY")
 		if key == "" {
-			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusServiceUnavailable)
 			json.NewEncoder(w).Encode(map[string]string{"error": "NODEIMAGE_API_KEY not set"})
 			return
 		}
-		if err := r.ParseMultipartForm(20 << 20); err != nil {
-			http.Error(w, err.Error(), 400)
+		ip := r.RemoteAddr
+		if host, _, err := net.SplitHostPort(ip); err == nil {
+			ip = host
+		}
+		if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
+			// 取最后一项：反代追加的真实来源，前面的可伪造
+			parts := strings.Split(xff, ",")
+			ip = strings.TrimSpace(parts[len(parts)-1])
+		}
+		if !allowUpload(ip) {
+			w.WriteHeader(http.StatusTooManyRequests)
+			json.NewEncoder(w).Encode(map[string]string{"error": "too many uploads, try later"})
 			return
 		}
-		f, fh, err := r.FormFile("image")
+		r.Body = http.MaxBytesReader(w, r.Body, 10<<20)
+		if err := r.ParseMultipartForm(10 << 20); err != nil {
+			w.WriteHeader(http.StatusRequestEntityTooLarge)
+			json.NewEncoder(w).Encode(map[string]string{"error": "image too large (max 10MB)"})
+			return
+		}
+		f, _, err := r.FormFile("image")
 		if err != nil {
-			http.Error(w, err.Error(), 400)
+			w.WriteHeader(http.StatusBadRequest)
+			json.NewEncoder(w).Encode(map[string]string{"error": err.Error()})
 			return
 		}
 		defer f.Close()
+		data, err := io.ReadAll(io.LimitReader(f, (10<<20)+1))
+		if err != nil || len(data) > 10<<20 {
+			w.WriteHeader(http.StatusRequestEntityTooLarge)
+			json.NewEncoder(w).Encode(map[string]string{"error": "image too large (max 10MB)"})
+			return
+		}
+		ext := imageExt(data)
+		if ext == "" {
+			w.WriteHeader(http.StatusUnsupportedMediaType)
+			json.NewEncoder(w).Encode(map[string]string{"error": "only png/jpg/gif/webp images"})
+			return
+		}
 		var buf bytes.Buffer
 		mw := multipart.NewWriter(&buf)
-		pw, _ := mw.CreateFormFile("image", fh.Filename)
-		io.Copy(pw, f)
+		pw, _ := mw.CreateFormFile("image", "image"+ext)
+		pw.Write(data)
 		mw.Close()
 		req, _ := http.NewRequest("POST", "https://api.nodeimage.com/api/upload", &buf)
 		req.Header.Set("X-API-Key", key)
