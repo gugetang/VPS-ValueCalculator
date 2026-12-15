@@ -7,7 +7,17 @@
 docker build -t vps-value-calc .
 docker run -d --name vps-value-calc --restart unless-stopped -p 6699:6699 vps-value-calc
 ```
-或用 Compose：
+或用 Compose（docker-compose.yml）：
+```yaml
+services:
+  VPS-Value-Calculator:
+    image: ghcr.io/gugetang/vps-value-calculator:latest
+    container_name: VPS-Value-Calculator
+    restart: unless-stopped
+    init: true
+    ports:
+      - "6699:6699"
+```
 ```bash
 docker compose up -d
 ```
