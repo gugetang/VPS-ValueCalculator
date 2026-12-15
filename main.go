@@ -104,17 +104,39 @@ func fetchRates() (map[string]float64, int64, error) {
 	return cached, cachedAt.UnixMilli(), nil
 }
 
+
+func adminFile() string { d:=os.Getenv("DATA_DIR"); if d=="" {d="/data"}; return d+"/admin.json" }
+func loadAdmin() (string,string) { b,err:=os.ReadFile(adminFile()); if err!=nil {return "",""}
+ var a struct{Email,Hash string}; json.Unmarshal(b,&a); return a.Email,a.Hash }
+func hashPass(email,pass string) string { h:=sha256.Sum256([]byte(email+":"+pass)); return hex.EncodeToString(h[:]) }
+
 func main() {
 
 	http.HandleFunc("/api/auth-status", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
-		json.NewEncoder(w).Encode(map[string]bool{"loginRequired": os.Getenv("LOGIN_USER") != "" && os.Getenv("LOGIN_PASS") != ""})
+		email,_ := loadAdmin()
+		json.NewEncoder(w).Encode(map[string]bool{"loginRequired": email != "" || (os.Getenv("LOGIN_USER") != "" && os.Getenv("LOGIN_PASS") != ""), "setupRequired": email == "" && os.Getenv("LOGIN_USER") == ""})
+	})
+	http.HandleFunc("/api/setup", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if email,_ := loadAdmin(); email != "" { w.WriteHeader(403); json.NewEncoder(w).Encode(map[string]string{"error":"管理员已设置"}); return }
+		var body struct{ Email, Pass string }
+		json.NewDecoder(r.Body).Decode(&body)
+		if !strings.Contains(body.Email,"@") || len(body.Pass) < 6 { w.WriteHeader(400); json.NewEncoder(w).Encode(map[string]string{"error":"邮箱格式或密码长度不足6位"}); return }
+		os.MkdirAll(strings.TrimSuffix(adminFile(),"/admin.json"), 0700)
+		b,_ := json.Marshal(map[string]string{"Email":body.Email,"Hash":hashPass(body.Email,body.Pass)})
+		if err:=os.WriteFile(adminFile(),b,0600); err!=nil { w.WriteHeader(500); json.NewEncoder(w).Encode(map[string]string{"error":err.Error()}); return }
+		json.NewEncoder(w).Encode(map[string]string{"token": hashPass(body.Email,body.Pass)})
 	})
 	http.HandleFunc("/api/login", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		var body struct{ User, Pass string }
 		json.NewDecoder(r.Body).Decode(&body)
 		u, p := os.Getenv("LOGIN_USER"), os.Getenv("LOGIN_PASS")
+		if email,hash := loadAdmin(); email != "" {
+			if body.User != email || hashPass(body.User,body.Pass) != hash {
+				w.WriteHeader(401); json.NewEncoder(w).Encode(map[string]string{"error":"邮箱或密码错误"}); return }
+			json.NewEncoder(w).Encode(map[string]string{"token": hash}); return }
 		if u == "" || body.User != u || body.Pass != p {
 			w.WriteHeader(401)
 			json.NewEncoder(w).Encode(map[string]string{"error": "用户名或密码错误"})

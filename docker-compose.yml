@@ -13,3 +13,5 @@ services:
       - LOGIN_USER=${LOGIN_USER:-}
       - LOGIN_PASS=${LOGIN_PASS:-}
       - NODEIMAGE_API_KEY=${NODEIMAGE_API_KEY:-}
+    volumes:
+      - ./data:/data
