@@ -3,7 +3,9 @@ package main
 import (
 	_ "embed"
 	"encoding/json"
+	"bytes"
 	"fmt"
+	"mime/multipart"
 	"io"
 	"net/http"
 	"os"
@@ -72,6 +74,42 @@ func main() {
 		json.NewEncoder(w).Encode(map[string]interface{}{
 			"rates": rates, "time": t, "source": "Google Finance",
 		})
+	})
+	http.HandleFunc("/api/upload", func(w http.ResponseWriter, r *http.Request) {
+		key := os.Getenv("NODEIMAGE_API_KEY")
+		if key == "" {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(http.StatusServiceUnavailable)
+			json.NewEncoder(w).Encode(map[string]string{"error": "NODEIMAGE_API_KEY not set"})
+			return
+		}
+		if err := r.ParseMultipartForm(20 << 20); err != nil {
+			http.Error(w, err.Error(), 400)
+			return
+		}
+		f, fh, err := r.FormFile("image")
+		if err != nil {
+			http.Error(w, err.Error(), 400)
+			return
+		}
+		defer f.Close()
+		var buf bytes.Buffer
+		mw := multipart.NewWriter(&buf)
+		pw, _ := mw.CreateFormFile("image", fh.Filename)
+		io.Copy(pw, f)
+		mw.Close()
+		req, _ := http.NewRequest("POST", "https://api.nodeimage.com/api/upload", &buf)
+		req.Header.Set("X-API-Key", key)
+		req.Header.Set("Content-Type", mw.FormDataContentType())
+		resp, err := (&http.Client{Timeout: 30 * time.Second}).Do(req)
+		if err != nil {
+			http.Error(w, err.Error(), 502)
+			return
+		}
+		defer resp.Body.Close()
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(resp.StatusCode)
+		io.Copy(w, resp.Body)
 	})
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html;charset=utf-8")

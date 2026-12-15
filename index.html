@@ -55,7 +55,7 @@ html[data-theme=light] input,html[data-theme=light] select{background:rgba(255,2
 </div></div></div>
 <div class="row"><div><label data-i18n="rate">汇率（1 续费币种 = ? 结算币种）</label><input id="rate" type="number" step="any" readonly style="color:#16a34a;font-weight:700"></div>
 <div><label data-i18n="settle">结算币种</label><select id="settle"></select></div></div>
-<div class="note" id="rateNote" style="color:#16a34a">汇率获取中…</div>
+<div class="note" id="rateNote" style="color:#16a34a">汇率获取中…</div><div id="imgLink" style="margin-top:10px;font-size:13px;word-break:break-all"></div>
 </section>
 <section class="card result">
 <div class="lbl" data-i18n="remain">剩余价值</div><div class="big" id="remain">—</div>
@@ -136,5 +136,11 @@ fetch('/api/rates').then(r=>r.json()).then(d=>{rates=d.rates;autoRate();calc();
 applyLang();calc();
 async function shotBlob(){const c=await html2canvas(document.querySelector('.grid'),{scale:2,useCORS:true,backgroundColor:null});return new Promise(r=>c.toBlob(r,'image/png'))}
 $('shotDown').onclick=async()=>{const b=await shotBlob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='vps-value.png';a.click()};
-$('shotCopy').onclick=async e=>{try{const b=await shotBlob();await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);e.target.textContent=I18N[lang].shotCopied;setTimeout(()=>e.target.textContent=I18N[lang].shotCopy,1500)}catch(_){$('shotDown').click()}};
+$('shotCopy').onclick=async e=>{try{const b=await shotBlob();const fd=new FormData();fd.append('image',b,'vps-value.png');
+ const r=await fetch('/api/upload',{method:'POST',body:fd});const j=await r.json();
+ const url=j.url||j.link||(j.data&&(j.data.url||j.data.link))||'';
+ if(!url)throw new Error(JSON.stringify(j));
+ $('imgLink').innerHTML='<a href="'+url+'" target="_blank" style="color:#16a34a">'+url+'</a>';
+ await navigator.clipboard.writeText(url);
+ e.target.textContent=I18N[lang].shotCopied;setTimeout(()=>e.target.textContent=I18N[lang].shotCopy,1500)}catch(err){$('imgLink').textContent='上传失败：'+err.message}};
 </script><script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script></body></html>
