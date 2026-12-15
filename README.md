@@ -9,7 +9,7 @@ docker run -d --name vps-value-calc --restart unless-stopped -p 6666:6666 vps-va
 ```
 或用 Compose：
 ```bash
-docker compose up -d --build
+docker compose up -d
 ```
 打开 http://<服务器IP>:6666
 
