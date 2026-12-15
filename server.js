@@ -19,4 +19,4 @@ async function rates(){
 http.createServer(async(req,res)=>{
  if(req.url.startsWith('/api/rates')){try{const c=await rates();res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({rates:c.rates,time:c.t,source:'Google Finance'}))}catch(e){res.writeHead(502,{'Content-Type':'application/json'});res.end(JSON.stringify({error:String(e)}))}return}
  res.writeHead(200,{'Content-Type':'text/html;charset=utf-8'});res.end(fs.readFileSync(path.join(__dirname,'index.html')));
-}).listen(process.env.PORT||8080);
+}).listen(process.env.PORT||6699);

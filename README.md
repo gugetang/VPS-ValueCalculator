@@ -5,17 +5,17 @@
 ## Docker 部署
 ```bash
 docker build -t vps-value-calc .
-docker run -d --name vps-value-calc --restart unless-stopped -p 6666:6666 vps-value-calc
+docker run -d --name vps-value-calc --restart unless-stopped -p 6699:6699 vps-value-calc
 ```
 或用 Compose：
 ```bash
 docker compose up -d
 ```
-打开 http://<服务器IP>:6666
+打开 http://<服务器IP>:6699
 
 ## 直接运行
 ```bash
-node server.js  # 默认端口 6666，可用 PORT 环境变量改
+node server.js  # 默认端口 6699，可用 PORT 环境变量改
 ```
 作者 Alilang
 

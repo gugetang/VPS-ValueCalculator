@@ -5,4 +5,4 @@ services:
     restart: unless-stopped
     init: true
     ports:
-      - "6666:8080"
+      - "6699:6699"
