@@ -115,14 +115,14 @@ type siteSettings struct { Name string `json:"name"`; Color int `json:"color"`; 
 func settingsFile() string { d:=os.Getenv("DATA_DIR"); if d=="" {d="/data"}; return d+"/settings.json" }
 func loadSettings() siteSettings { var st siteSettings; b,err:=os.ReadFile(settingsFile()); if err==nil { json.Unmarshal(b,&st) }; return st }
 func validToken(r *http.Request) bool { email,hash:=loadAdmin(); if email!="" { return r.Header.Get("X-Token")==hash }
- u,p:=os.Getenv("LOGIN_USER"),os.Getenv("LOGIN_PASS"); if u=="" {return false}; return r.Header.Get("X-Token")==hashPass(u,p) }
+ u,p:=os.Getenv("LOGIN_USER"),os.Getenv("LOGIN_PASS"); if u=="" {u="admin"}; if p=="" {p="admin"}; return r.Header.Get("X-Token")==hashPass(u,p) }
 
 func main() {
 
 	http.HandleFunc("/api/auth-status", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		email,_ := loadAdmin()
-		json.NewEncoder(w).Encode(map[string]bool{"loginRequired": email != "" || (os.Getenv("LOGIN_USER") != "" && os.Getenv("LOGIN_PASS") != ""), "setupRequired": email == "" && os.Getenv("LOGIN_USER") == ""})
+		json.NewEncoder(w).Encode(map[string]bool{"loginRequired": true, "setupRequired": false})
 	})
 	http.HandleFunc("/api/setup", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
@@ -139,7 +139,7 @@ func main() {
 		w.Header().Set("Content-Type", "application/json")
 		var body struct{ User, Pass string }
 		json.NewDecoder(r.Body).Decode(&body)
-		u, p := os.Getenv("LOGIN_USER"), os.Getenv("LOGIN_PASS")
+		u, p := os.Getenv("LOGIN_USER"), os.Getenv("LOGIN_PASS"); if u=="" {u="admin"}; if p=="" {p="admin"}
 		if email,hash := loadAdmin(); email != "" {
 			if body.User != email || hashPass(body.User,body.Pass) != hash {
 				w.WriteHeader(401); json.NewEncoder(w).Encode(map[string]string{"error":"邮箱或密码错误"}); return }
@@ -232,7 +232,7 @@ func main() {
 		pw, _ := mw.CreateFormFile("image", "image"+ext)
 		pw.Write(data)
 		mw.Close()
-		apiURL := loadSettings().ApiURL; if apiURL=="" { apiURL = "https://api.nodeimage.com/api/upload" }
+		apiURL := loadSettings().ApiURL; if apiURL=="" { apiURL = os.Getenv("IMAGE_API_URL") }; if apiURL=="" { apiURL = "https://api.nodeimage.com/api/upload" }
 		req, _ := http.NewRequest("POST", apiURL, &buf)
 		req.Header.Set("X-API-Key", key)
 		req.Header.Set("Content-Type", mw.FormDataContentType())

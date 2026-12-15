@@ -18,10 +18,11 @@ services:
     ports:
       - "6699:6699"
     environment:
-      # 可选：管理员用户名和密码，填后打开设置需登录；不填则首次打开设置时创建管理员邮箱和密码
-      - LOGIN_USER=
-      - LOGIN_PASS=
-      # 可选：填 Nodeimage API 密钥后「复制图片」会上传图床并生成链接；不填则该功能不可用（也可在设置里填）
+      # 可选：管理员用户名和密码（默认 admin/admin），打开设置需登录
+      - LOGIN_USER=admin
+      - LOGIN_PASS=admin
+      # 可选：图床 API 地址和密钥，填后「复制图片」上传图床生成链接；不填该功能不可用（也可在设置里填）
+      - IMAGE_API_URL=
       - IMAGE_API_KEY=
     volumes:
       - ./data:/data
@@ -46,5 +47,5 @@ Go 单二进制，GitHub Actions 自动构建 amd64/arm64 多架构镜像。
 
 ## 登录保护（可选）
 
-访客无需登录即可使用计算和复制图片。管理员登录后可控制站点名称、图床对接和主题颜色。部署时设置 `LOGIN_USER`/`LOGIN_PASS`，或首次打开设置时创建管理员邮箱和密码（保存在 ./data 卷）。
+访客无需登录即可使用计算和复制图片。管理员登录后可控制站点名称、图床对接和主题颜色。管理员默认 admin/admin，可用 `LOGIN_USER`/`LOGIN_PASS` 修改；图床地址 `IMAGE_API_URL`、密钥 `IMAGE_API_KEY` 均为选填。
 
