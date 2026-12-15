@@ -108,7 +108,7 @@ $('setBtn').onclick=async()=>{const st=await fetch('/api/auth-status').then(r=>r
   const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({User:u,Pass:p})});
   if(!r.ok){alert('用户名或密码错误');return}sessionStorage.setItem('loginToken',(await r.json()).token)}$('setName').value=settings.name||document.querySelector('h1').textContent;$('setApiUrl').value=settings.apiUrl||'';$('setApiKey').value=settings.apiKey||'';$('setModal').hidden=false};
 $('setCancel').onclick=()=>$('setModal').hidden=true;
-$('setSave').onclick=async()=>{settings={name:$('setName').value.trim(),apiUrl:$('setApiUrl').value.trim(),apiKey:$('setApiKey').value.trim(),color:pickColor};const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json','X-Token':sessionStorage.getItem('loginToken')||''},body:JSON.stringify(settings)});if(!r.ok){alert('保存失败，未登录');return}settings=await r.json();applySettings();$('setModal').hidden=true};
+$('setSave').onclick=async()=>{settings={name:$('setName').value.trim(),apiUrl:$('setApiUrl').value.trim(),apiKey:$('setApiKey').value.trim(),color:pickColor};const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json','X-Token':sessionStorage.getItem('loginToken')||''},body:JSON.stringify(settings)});if(!r.ok){sessionStorage.removeItem('loginToken');alert('登录已失效，重新打开设置登录');$('setModal').hidden=true;return}settings=await r.json();applySettings();$('setModal').hidden=true};
 const CURS=['CNY','USD','EUR','GBP','JPY','HKD','TWD','AUD','CAD','SGD','CHF','KRW'];
 const SYM={CNY:'¥',USD:'$',EUR:'€',GBP:'£',JPY:'¥',HKD:'HK$',TWD:'NT$',AUD:'A$',CAD:'C$',SGD:'S$',CHF:'CHF ',KRW:'₩'};
 let rates=null,rateManual=false,dealManual=false,cycleVal=365;
