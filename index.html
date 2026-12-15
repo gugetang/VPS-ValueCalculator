@@ -121,7 +121,7 @@ const SYM={CNY:'¥',USD:'$',EUR:'€',GBP:'£',JPY:'¥',HKD:'HK$',TWD:'NT$',AUD:
 let rates=null,rateManual=false,dealManual=false,cycleVal=365;
 for(const c of CURS){$('cur').add(new Option(c,c));$('settle').add(new Option(c,c))}
 $('cur').value='USD';$('settle').value='CNY';
-const today=new Date(),iso=d=>d.toISOString().slice(0,10);
+const today=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Shanghai'})),iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 $('trade').value=iso(today);
 let bf=new Date(today.getFullYear(),10,29);if(bf<=today)bf=new Date(today.getFullYear()+1,10,28);
 $('expiry').value=iso(bf);
