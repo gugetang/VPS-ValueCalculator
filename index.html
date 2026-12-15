@@ -38,7 +38,7 @@ html[data-theme=dark] .result{background:rgba(10,15,30,.55);backdrop-filter:blur
 html[data-theme=dark] #imgLink{background:rgba(255,255,255,.06)!important;backdrop-filter:blur(18px)}
 html[data-theme=dark] .icon-btn,html[data-theme=dark] #menuBtn{background:rgba(255,255,255,.1);backdrop-filter:blur(12px)}
 html[data-theme=dark] #setModal>div,html[data-theme=dark] #loginModal>div{background:rgba(20,27,45,.85)!important;backdrop-filter:blur(20px)!important}html[data-theme=dark] .result{box-shadow:none;border-color:rgba(255,255,255,.08)}</style></head><body><div class="wrap">
-<div class="stickyTop"><div class="header"><h1 data-i18n="title">Alicloud 剩余价值计算器</h1><div class="sub" id="topMenu">
+<div class="stickyTop"><div class="header"><h1 data-i18n="title">Alicloud 剩余价值计算器</h1><div class="sub" id="topMenu"><div id="swatches" style="display:flex;gap:6px;align-items:center"></div>
 <div class="theme-menu"><button class="icon-btn" id="langBtn"><span id="langOn">中</span><span class="header-icon-label" data-i18n="langLabel">语言</span></button>
 <div class="menu" id="langMenu" hidden><button data-lang="zh">简体中文<span class="menu-check"></span></button><button data-lang="en">English<span class="menu-check"></span></button></div></div>
 <div class="theme-menu"><button class="icon-btn" id="themeBtn"><span id="themeIco">◐</span><span class="header-icon-label" data-i18n="themeLabel">主题</span></button>
@@ -49,7 +49,7 @@ html[data-theme=dark] #setModal>div,html[data-theme=dark] #loginModal>div{backgr
 <label>项目名</label><input id="setName">
 <label>图床 API 地址</label><input id="setApiUrl" placeholder="https://api.nodeimage.com/api/upload">
 <label>图床 API 密钥</label><input id="setApiKey" type="password" placeholder="留空不修改">
-<label>主题颜色</label><div id="swatches" style="display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 14px"></div>
+
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px"><button id="logoutBtn" style="background:#fee2e2;color:#dc2626">退出登录</button><button id="setCancel" style="background:#e5e7eb;color:#111">取消</button><button id="setSave">保存</button></div></div></div><div id="loginModal" hidden style="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center"><div style="width:min(92vw,360px);background:rgba(255,255,255,.95);border-radius:18px;padding:20px;color:#111827"><h3 style="margin:0 0 14px">管理员登录</h3><label>用户名</label><input id="loginUser" autocomplete="username"><label>密码</label><input id="loginPass" type="password" autocomplete="current-password"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px"><button id="loginCancel" style="background:#e5e7eb;color:#111">取消</button><button id="loginOk">登录</button></div></div></div><div class="grid">
 <section class="card">
 <label data-i18n="price">续费价格</label><div class="row"><input id="price" type="number" value="20" min="0" step="any">
@@ -101,9 +101,9 @@ let settings={};fetch('/api/settings').then(r=>r.json()).then(st=>{settings=st;a
 function applySettings(){if(settings.name){document.querySelector('h1').textContent=settings.name;document.title=settings.name}
  const c=COLORS[settings.color||0];document.documentElement.style.setProperty('--accent',c[0]);document.documentElement.style.setProperty('--accent2',c[1]);document.documentElement.style.setProperty('--accent-rgb',c[2])}
 applySettings();
-$('swatches').innerHTML=COLORS.map((c,i)=>'<button data-i="'+i+'" style="width:38px;height:38px;border-radius:50%;margin:0;padding:0;background:'+c[0]+';border:2px solid '+(i===(settings.color||0)?'#111':'rgba(0,0,0,.15)')+'"></button>').join('');
+$('swatches').innerHTML=COLORS.map((c,i)=>'<button data-i="'+i+'" style="width:18px;height:18px;border-radius:50%;margin:0;padding:0;background:'+c[0]+';border:2px solid '+(i===(settings.color||0)?'#111':'rgba(0,0,0,.15)')+'"></button>').join('');
 let pickColor=settings.color||0;
-document.querySelectorAll('#swatches button').forEach(b=>b.onclick=()=>{pickColor=+b.dataset.i;document.querySelectorAll('#swatches button').forEach(x=>x.style.borderColor=+x.dataset.i===pickColor?'#111':'rgba(0,0,0,.15)')});
+document.querySelectorAll('#swatches button').forEach(b=>b.onclick=async()=>{pickColor=+b.dataset.i;settings.color=pickColor;applySettings();document.querySelectorAll('#swatches button').forEach(x=>x.style.borderColor=+x.dataset.i===pickColor?'#fff':'rgba(0,0,0,.15)');if(sessionStorage.getItem('loginToken')){await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json','X-Token':sessionStorage.getItem('loginToken')},body:JSON.stringify(settings)})}});
 $('setBtn').onclick=async()=>{if(!sessionStorage.getItem('loginToken')){$('loginModal').hidden=false;return}openSettings()};
 function openSettings(){$('setName').value=settings.name||document.querySelector('h1').textContent;$('setApiUrl').value=settings.apiUrl||'';$('setApiKey').value=settings.apiKey||'';$('setModal').hidden=false}
 $('loginCancel').onclick=()=>$('loginModal').hidden=true;
