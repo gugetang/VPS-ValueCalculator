@@ -15,6 +15,8 @@ services:
     container_name: VPS-ValueCalculator
     restart: unless-stopped
     init: true
+    env_file:
+      - .env
     ports:
       - "6699:6699"
     environment:
