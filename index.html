@@ -38,14 +38,15 @@ html[data-theme=dark] .result{background:rgba(10,15,30,.55);backdrop-filter:blur
 html[data-theme=dark] #imgLink{background:rgba(255,255,255,.06)!important;backdrop-filter:blur(18px)}
 html[data-theme=dark] .icon-btn,html[data-theme=dark] #menuBtn{background:rgba(255,255,255,.1);backdrop-filter:blur(12px)}
 html[data-theme=dark] #setModal>div,html[data-theme=dark] #loginModal>div{background:rgba(20,27,45,.85)!important;backdrop-filter:blur(20px)!important}html[data-theme=dark] .result{box-shadow:none;border-color:rgba(255,255,255,.08)}@media(max-width:800px){#swatches{justify-content:center;padding:4px 0 2px}}@media(min-width:801px){#swatches{gap:10px!important}#swatches button{width:24px!important;height:24px!important}}
-button{-webkit-tap-highlight-color:transparent}button:focus,button:active{outline:none;box-shadow:none}</style></head><body><div class="wrap">
-<div class="stickyTop"><div class="header"><h1 data-i18n="title">Alicloud 剩余价值计算器</h1><div class="sub" id="topMenu"><div id="swatches" style="display:flex;gap:6px;align-items:center"></div>
+button{-webkit-tap-highlight-color:transparent}button:focus,button:active{outline:none;box-shadow:none}#swatches{position:absolute;right:20px;top:18px}
+@media(max-width:800px){#swatches{top:64px;right:16px}.stickyTop{padding-bottom:34px}}</style></head><body><div class="wrap">
+<div class="stickyTop"><div class="header"><h1 data-i18n="title">Alicloud 剩余价值计算器</h1><div class="sub" id="topMenu">
 <div class="theme-menu"><button class="icon-btn" id="langBtn"><span id="langOn">中</span><span class="header-icon-label" data-i18n="langLabel">语言</span></button>
 <div class="menu" id="langMenu" hidden><button data-lang="zh">简体中文<span class="menu-check"></span></button><button data-lang="en">English<span class="menu-check"></span></button></div></div>
 <div class="theme-menu"><button class="icon-btn" id="themeBtn"><span id="themeIco">◐</span><span class="header-icon-label" data-i18n="themeLabel">主题</span></button>
 <div class="menu" id="themeMenu" hidden><button data-theme="light">☀ <span data-i18n="themeGlass">亮色</span><span class="menu-check"></span></button><button data-theme="dark">☾ <span data-i18n="themeDark">暗色</span><span class="menu-check"></span></button><button data-theme="system">◐ <span data-i18n="themeSystem">跟随系统</span><span class="menu-check"></span></button></div></div>
 <button class="icon-btn" id="setBtn" title="设置">⚙<span class="header-icon-label">设置</span></button></div><button id="menuBtn" aria-label="更多">☰</button></div>
-<div style="height:18px"></div><hr style="border:none;border-top:2px solid #dc2626;margin:0 0 18px"></div><div id="setModal" hidden style="position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center"><div style="width:min(92vw,420px);max-height:88vh;overflow:auto;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border-radius:18px;padding:20px;color:#111827">
+<div id="swatches" style="display:flex;gap:6px;align-items:center"></div><div style="height:18px"></div><hr style="border:none;border-top:2px solid #dc2626;margin:0 0 18px"></div><div id="setModal" hidden style="position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center"><div style="width:min(92vw,420px);max-height:88vh;overflow:auto;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);border-radius:18px;padding:20px;color:#111827">
 <h3 style="margin:0 0 14px">设置</h3>
 <label>项目名</label><input id="setName">
 <label>图床 API 地址</label><input id="setApiUrl" placeholder="https://api.nodeimage.com/api/upload">
