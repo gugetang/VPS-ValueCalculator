@@ -7,11 +7,10 @@ services:
     ports:
       - "6699:6699"
     environment:
-      # 可选：填 Nodeimage API 密钥后「复制图片」会上传图床并生成链接；不填则该功能不可用
-      - NODEIMAGE_API_KEY=
-    environment:
-      - LOGIN_USER=${LOGIN_USER:-}
-      - LOGIN_PASS=${LOGIN_PASS:-}
-      - NODEIMAGE_API_KEY=${NODEIMAGE_API_KEY:-}
+      # 可选：管理员用户名和密码，填后打开设置需登录；不填则首次打开设置时创建管理员邮箱和密码
+      - LOGIN_USER=
+      - LOGIN_PASS=
+      # 可选：填 Nodeimage API 密钥后「复制图片」会上传图床并生成链接；不填则该功能不可用（也可在设置里填）
+      - IMAGE_API_KEY=
     volumes:
       - ./data:/data

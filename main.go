@@ -182,10 +182,10 @@ func main() {
 			json.NewEncoder(w).Encode(map[string]string{"error": "POST only"})
 			return
 		}
-		key := loadSettings().ApiKey; if key=="" { key = os.Getenv("NODEIMAGE_API_KEY") }
+		key := loadSettings().ApiKey; if key=="" { key = os.Getenv("IMAGE_API_KEY") }
 		if key == "" {
 			w.WriteHeader(http.StatusServiceUnavailable)
-			json.NewEncoder(w).Encode(map[string]string{"error": "NODEIMAGE_API_KEY not set"})
+			json.NewEncoder(w).Encode(map[string]string{"error": "IMAGE_API_KEY not set"})
 			return
 		}
 		ip := r.RemoteAddr

@@ -18,8 +18,13 @@ services:
     ports:
       - "6699:6699"
     environment:
-      # 可选：填 Nodeimage API 密钥后「复制图片」会上传图床并生成链接；不填则该功能不可用
-      - NODEIMAGE_API_KEY=
+      # 可选：管理员用户名和密码，填后打开设置需登录；不填则首次打开设置时创建管理员邮箱和密码
+      - LOGIN_USER=
+      - LOGIN_PASS=
+      # 可选：填 Nodeimage API 密钥后「复制图片」会上传图床并生成链接；不填则该功能不可用（也可在设置里填）
+      - IMAGE_API_KEY=
+    volumes:
+      - ./data:/data
 ```
 图床密钥在 https://www.nodeimage.com/ 申请，只放服务器环境变量，不要写进代码或提交到仓库。上传接口有基础防刷：单 IP 每小时最多 60 次、单图最大 10MB、仅 png/jpg/gif/webp。
 ```bash
@@ -41,11 +46,5 @@ Go 单二进制，GitHub Actions 自动构建 amd64/arm64 多架构镜像。
 
 ## 登录保护（可选）
 
-部署时设置环境变量 `LOGIN_USER` 和 `LOGIN_PASS`，打开设置需先登录；不设置则不登录。
+访客无需登录即可使用计算和复制图片。管理员登录后可控制站点名称、图床对接和主题颜色。部署时设置 `LOGIN_USER`/`LOGIN_PASS`，或首次打开设置时创建管理员邮箱和密码（保存在 ./data 卷）。
 
-```yaml
-    environment:
-      - LOGIN_USER=admin
-      - LOGIN_PASS=your-password
-      - NODEIMAGE_API_KEY=your-key
-```
