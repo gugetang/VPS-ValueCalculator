@@ -42,8 +42,8 @@ html[data-theme=light] input,html[data-theme=light] select{background:rgba(255,2
 <div><label data-i18n="trade">交易日期</label><input id="trade" type="date"></div></div>
 <div class="row"><div><label data-i18n="premium">溢价（结算币种）</label><input id="premium" type="number" value="0" step="any"></div>
 <div><label data-i18n="deal">成交价（结算币种）</label><input id="deal" type="number" step="any" placeholder="自动"></div></div>
-<label data-i18n="settle">结算币种</label><select id="settle"></select>
-<label data-i18n="rate">汇率（1 续费币种 = ? 结算币种）</label><input id="rate" type="number" step="any" readonly>
+<div class="row"><div><label data-i18n="rate">汇率（1 续费币种 = ? 结算币种）</label><input id="rate" type="number" step="any" readonly></div>
+<div><label data-i18n="settle">结算币种</label><select id="settle"></select></div></div>
 </section>
 <section class="card result">
 <div class="lbl" data-i18n="remain">剩余价值</div><div class="big" id="remain">—</div>
