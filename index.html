@@ -7,7 +7,7 @@
 .result{background:linear-gradient(160deg,rgba(22,163,74,.72),rgba(16,185,129,.62));color:#fff}
 label{display:block;font-size:13px;color:#6b7280;margin:14px 0 6px}label:first-child{margin-top:0}
 input,select{width:100%;padding:11px 12px;border:1px solid rgba(34,197,94,.45);border-radius:10px;font-size:16px;background:rgba(255,255,255,.65);color:#111827}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.radios{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.radios label{display:flex;align-items:center;gap:4px;margin:0;font-size:15px;color:inherit;cursor:pointer}.radios input{width:auto}.radios select{width:auto;flex:1;min-width:90px;padding:8px}
 .big{font-size:40px;font-weight:800;margin:6px 0}.lbl{opacity:.85;font-size:13px}
 .kv{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.22);font-size:15px}
 .bar{height:8px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;margin:10px 0 4px}.bar i{display:block;height:100%;background:#fff;border-radius:99px}
@@ -33,10 +33,17 @@ html[data-theme=light] input,html[data-theme=light] select{background:rgba(255,2
 <section class="card">
 <label data-i18n="price">续费价格</label><div class="row"><input id="price" type="number" value="20" min="0" step="any">
 <select id="cur"></select></div>
-<label data-i18n="cycle">续费周期</label><select id="cycle">
+<label data-i18n="cycle">续费周期</label>
+<div class="radios" id="cycleRadios">
+<label><input type="radio" name="cycleR" value="30"><span data-i18n="monthly">月付</span></label>
+<label><input type="radio" name="cycleR" value="90"><span data-i18n="quarterly">季付</span></label>
+<label><input type="radio" name="cycleR" value="180"><span data-i18n="semi">半年付</span></label>
+<label><input type="radio" name="cycleR" value="365" checked><span data-i18n="yearly">年付</span></label>
+<select id="cycle"><option value="" data-i18n="more">更多</option>
 <option value="30" data-i18n="monthly">月付</option><option value="90" data-i18n="quarterly">季付</option><option value="180" data-i18n="semi">半年付</option>
-<option value="365" selected data-i18n="yearly">年付</option><option value="730" data-i18n="biennial">两年付</option><option value="1095" data-i18n="triennial">三年付</option>
+<option value="365" data-i18n="yearly">年付</option><option value="730" data-i18n="biennial">两年付</option><option value="1095" data-i18n="triennial">三年付</option>
 <option value="0" data-i18n="once">一次性</option><option value="-1" data-i18n="custom">自定义天数</option></select>
+</div>
 <div id="customWrap" style="display:none"><label data-i18n="customDays">周期天数</label><input id="customDays" type="number" value="365" min="1"></div>
 <div class="row"><div><label data-i18n="expiry">到期日期</label><input id="expiry" type="date"></div>
 <div><label data-i18n="trade">交易日期</label><input id="trade" type="date"></div></div>
@@ -68,8 +75,8 @@ const today=new Date(),iso=d=>d.toISOString().slice(0,10);
 $('trade').value=iso(today);
 let bf=new Date(today.getFullYear(),10,29);if(bf<=today)bf=new Date(today.getFullYear()+1,10,28);
 $('expiry').value=iso(bf);
-const I18N={zh:{title:'VPS 剩余价值计算器',sub:'汇率：Google Finance 实时 · 作者 Alilang',price:'续费价格',cycle:'续费周期',customDays:'周期天数',expiry:'到期日期',trade:'交易日期',settle:'结算币种',premium:'溢价（结算币种）',deal:'成交价（结算币种）',rate:'汇率（1 续费币种 = ? 结算币种）',remain:'剩余价值',days:'剩余天数',pct:'周期进度',perDay:'每日成本',perMonth:'每月成本',premiumPct:'溢价率',dealOut:'成交价',copy:'复制交易文本',copied:'已复制',daysUnit:' 天',rateLive:'Google Finance 实时汇率 · ',rateCache:'（缓存5分钟）',rateFail:'汇率获取失败，请手动填写汇率',themeSystem:'跟随系统',themeLight:'亮色',themeDark:'暗色',copyText:(a,b,c,d,e,f)=>`续费 ${a} ${b}，到期 ${c}，剩余 ${d}，剩余价值 ${e}，成交价 ${f}`,monthly:'月付',quarterly:'季付',semi:'半年付',yearly:'年付',biennial:'两年付',triennial:'三年付',once:'一次性',custom:'自定义天数'},
-en:{title:'VPS Remaining Value Calculator',sub:'Rates: Google Finance live · by Alilang',price:'Renewal price',cycle:'Billing cycle',customDays:'Cycle days',expiry:'Expiry date',trade:'Trade date',settle:'Settlement currency',premium:'Premium (settlement)',deal:'Deal price (settlement)',rate:'Rate (1 renewal currency = ? settlement)',remain:'Remaining value',days:'Days remaining',pct:'Cycle progress',perDay:'Daily cost',perMonth:'Monthly cost',premiumPct:'Premium rate',dealOut:'Deal price',copy:'Copy trade text',copied:'Copied',daysUnit:' days',rateLive:'Google Finance live rate · ',rateCache:' (5-min cache)',rateFail:'Rate fetch failed, enter rate manually',themeSystem:'System',themeLight:'Light',themeDark:'Dark',copyText:(a,b,c,d,e,f)=>`Renewal ${a} ${b}, expiry ${c}, remaining ${d}, remaining value ${e}, deal price ${f}`,monthly:'Monthly',quarterly:'Quarterly',semi:'Semi-annual',yearly:'Yearly',biennial:'Biennial',triennial:'Triennial',once:'One-time',custom:'Custom days'}};
+const I18N={zh:{title:'VPS 剩余价值计算器',sub:'汇率：Google Finance 实时 · 作者 Alilang',price:'续费价格',cycle:'续费周期',customDays:'周期天数',expiry:'到期日期',trade:'交易日期',settle:'结算币种',premium:'溢价（结算币种）',deal:'成交价（结算币种）',rate:'汇率（1 续费币种 = ? 结算币种）',remain:'剩余价值',days:'剩余天数',pct:'周期进度',perDay:'每日成本',perMonth:'每月成本',premiumPct:'溢价率',dealOut:'成交价',copy:'复制交易文本',copied:'已复制',daysUnit:' 天',rateLive:'Google Finance 实时汇率 · ',rateCache:'（缓存5分钟）',rateFail:'汇率获取失败，请手动填写汇率',themeSystem:'跟随系统',themeLight:'亮色',themeDark:'暗色',copyText:(a,b,c,d,e,f)=>`续费 ${a} ${b}，到期 ${c}，剩余 ${d}，剩余价值 ${e}，成交价 ${f}`,monthly:'月付',quarterly:'季付',semi:'半年付',yearly:'年付',biennial:'两年付',triennial:'三年付',once:'一次性',custom:'自定义天数',more:'更多'},
+en:{title:'VPS Remaining Value Calculator',sub:'Rates: Google Finance live · by Alilang',price:'Renewal price',cycle:'Billing cycle',customDays:'Cycle days',expiry:'Expiry date',trade:'Trade date',settle:'Settlement currency',premium:'Premium (settlement)',deal:'Deal price (settlement)',rate:'Rate (1 renewal currency = ? settlement)',remain:'Remaining value',days:'Days remaining',pct:'Cycle progress',perDay:'Daily cost',perMonth:'Monthly cost',premiumPct:'Premium rate',dealOut:'Deal price',copy:'Copy trade text',copied:'Copied',daysUnit:' days',rateLive:'Google Finance live rate · ',rateCache:' (5-min cache)',rateFail:'Rate fetch failed, enter rate manually',themeSystem:'System',themeLight:'Light',themeDark:'Dark',copyText:(a,b,c,d,e,f)=>`Renewal ${a} ${b}, expiry ${c}, remaining ${d}, remaining value ${e}, deal price ${f}`,monthly:'Monthly',quarterly:'Quarterly',semi:'Semi-annual',yearly:'Yearly',biennial:'Biennial',triennial:'Triennial',once:'One-time',custom:'Custom days',more:'More'}};
 let lang=localStorage.getItem('lang')||(navigator.language.startsWith('zh')?'zh':'en');
 function applyLang(){document.documentElement.lang=lang==='zh'?'zh-CN':'en';document.title=I18N[lang].title;
  document.querySelectorAll('[data-i18n]').forEach(e=>{const v=I18N[lang][e.dataset.i18n];if(v)e.textContent=v});
@@ -84,7 +91,7 @@ const _applyLang=applyLang;applyLang=function(){_applyLang();applyTheme();calc()
 function fmt(v,c){return SYM[c]+v.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function autoRate(){if(!rates)return;const r=rates[$('cur').value]/rates[$('settle').value];if(!rateManual)$('rate').value=r.toPrecision(8)}
 function calc(){
- const cycle=+$('cycle').value;const daysCycle=cycle===-1?Math.max(1,+$('customDays').value||1):cycle;
+ const cycle=+$('cycle').value||365;const daysCycle=cycle===-1?Math.max(1,+$('customDays').value||1):cycle;
  $('customWrap').style.display=cycle===-1?'block':'none';
  const days=Math.max(0,Math.round((new Date($('expiry').value)-new Date($('trade').value))/864e5));
  const price=+$('price').value||0,rate=+$('rate').value||0,settle=$('settle').value;
@@ -108,6 +115,9 @@ for(const id of['price','cur','cycle','customDays','expiry','trade','settle'])
  $(id).addEventListener('input',()=>{if(id==='cur'||id==='settle'){rateManual=false;autoRate()}calc()});
 $('copy').onclick=async()=>{const t=I18N[lang].copyText($('price').value,$('cur').value,$('expiry').value,$('days').textContent,$('remain').textContent,$('dealOut').textContent);
  try{await navigator.clipboard.writeText(t);$('copy').textContent=I18N[lang].copied}catch(e){prompt('Copy:',t)}};
+document.querySelectorAll('input[name=cycleR]').forEach(r=>r.addEventListener('change',()=>{$('cycle').value=r.value;calc()}));
+$('cycle').addEventListener('change',()=>{document.querySelectorAll('input[name=cycleR]').forEach(r=>r.checked=r.value===$('cycle').value)});
+$('cycle').value='365';
 fetch('/api/rates').then(r=>r.json()).then(d=>{rates=d.rates;autoRate();calc();
  window._rateTime=d.time;$('rateNote').textContent=I18N[lang].rateLive+new Date(d.time).toLocaleString(lang==='zh'?'zh-CN':'en-US')+I18N[lang].rateCache})
  .catch(()=>{$('rateNote').textContent=I18N[lang].rateFail;calc()});
