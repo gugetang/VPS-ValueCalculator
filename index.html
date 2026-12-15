@@ -169,7 +169,7 @@ fetch('/api/rates').then(r=>r.json()).then(d=>{rates=d.rates;autoRate();calc();
  window._rateTime=d.time;$('rateNote').textContent=I18N[lang].rateLive+new Date(d.time).toLocaleString(lang==='zh'?'zh-CN':'en-US')+I18N[lang].rateCache})
  .catch(()=>{$('rateNote').textContent=I18N[lang].rateFail;calc()});
 applyLang();calc();
-async function shotBlob(){const c=await html2canvas(document.querySelector('.grid'),{scale:2,useCORS:true,backgroundColor:document.documentElement.dataset.theme==='dark'?'#0b1120':'#eef2ff',onclone:d=>{d.querySelectorAll('.card,.result,#imgLink').forEach(e=>{e.style.backdropFilter='none';e.style.background=document.documentElement.dataset.theme==='dark'?'#0f172a':'rgba(255,255,255,.92)'})}});return new Promise(r=>c.toBlob(r,'image/png'))}
+async function shotBlob(){const c=await html2canvas(document.querySelector('.grid'),{scale:2,useCORS:true,backgroundColor:document.documentElement.dataset.theme==='dark'?'#0b1120':'#eef2ff',onclone:d=>{d.querySelectorAll('.card,.result,#imgLink').forEach(e=>{e.style.backdropFilter='none';e.style.boxShadow='none';e.style.background=document.documentElement.dataset.theme==='dark'?'#0f172a':'rgba(255,255,255,.92)'})}});return new Promise(r=>c.toBlob(r,'image/png'))}
 $('shotDown').onclick=async()=>{const b=await shotBlob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='vps-value.png';a.click()};
 $('shotCopy').onclick=async e=>{try{const b=await shotBlob();const fd=new FormData();fd.append('image',b,'vps-value.png');
  const r=await fetch('/api/upload',{method:'POST',body:fd,headers:{}});const j=await r.json();
