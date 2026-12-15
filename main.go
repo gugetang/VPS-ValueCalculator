@@ -286,7 +286,13 @@ func main() {
 	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/html;charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
-		w.Write(indexHTML)
+		html := indexHTML
+		// Inject the saved accent color index so the page paints with the
+		// right theme color immediately (no green flash before JS loads).
+		if st := loadSettings(); st.Color >= 0 && st.Color < 7 {
+			html = bytes.Replace(indexHTML, []byte(`<html lang="zh-CN">`), []byte(fmt.Sprintf(`<html lang="zh-CN" data-accent="%d">`, st.Color)), 1)
+		}
+		w.Write(html)
 	})
 	port := os.Getenv("PORT")
 	if port == "" {
