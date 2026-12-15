@@ -49,6 +49,12 @@ html[data-theme=light] input,html[data-theme=light] select{background:rgba(255,2
 <div><label data-i18n="trade">交易日期</label><input id="trade" type="date"></div></div>
 <div class="row"><div><label data-i18n="premium">溢价（结算币种）</label><input id="premium" type="number" value="0" step="any"></div>
 <div><label data-i18n="deal">成交价（结算币种）</label><input id="deal" type="number" step="any" placeholder="自动"></div></div>
+<div class="row"><div><label data-i18n="fee">中介费（结算币种）</label><input id="fee" type="number" value="0" min="0" step="any"></div>
+<div><label data-i18n="feeWho">中介费承担</label><div class="radios" style="padding:11px 0">
+<label><input type="radio" name="feeR" value="seller" checked><span data-i18n="feeSeller">卖家付</span></label>
+<label><input type="radio" name="feeR" value="buyer"><span data-i18n="feeBuyer">买家付</span></label>
+<label><input type="radio" name="feeR" value="split"><span data-i18n="feeSplit">平摊</span></label>
+</div></div></div>
 <div class="row"><div><label data-i18n="rate">汇率（1 续费币种 = ? 结算币种）</label><input id="rate" type="number" step="any" readonly></div>
 <div><label data-i18n="settle">结算币种</label><select id="settle"></select></div></div>
 </section>
@@ -61,6 +67,8 @@ html[data-theme=light] input,html[data-theme=light] select{background:rgba(255,2
 <div class="kv"><span data-i18n="perMonth">每月成本</span><b id="perMonth">—</b></div>
 <div class="kv"><span data-i18n="premiumPct">溢价率</span><b id="premiumPct">—</b></div>
 <div class="kv"><span data-i18n="dealOut">成交价</span><b id="dealOut">—</b></div>
+<div class="kv"><span data-i18n="buyerPay">买家实付</span><b id="buyerPay">—</b></div>
+<div class="kv"><span data-i18n="sellerGet">卖家实收</span><b id="sellerGet">—</b></div>
 <button id="copy" data-i18n="copy">复制交易文本</button>
 <div class="note" id="rateNote">汇率获取中…</div>
 </section></div></div>
@@ -75,8 +83,8 @@ const today=new Date(),iso=d=>d.toISOString().slice(0,10);
 $('trade').value=iso(today);
 let bf=new Date(today.getFullYear(),10,29);if(bf<=today)bf=new Date(today.getFullYear()+1,10,28);
 $('expiry').value=iso(bf);
-const I18N={zh:{title:'VPS 剩余价值计算器',sub:'汇率：Google Finance 实时 · 作者 Alilang',price:'续费价格',cycle:'续费周期',customDays:'周期天数',expiry:'到期日期',trade:'交易日期',settle:'结算币种',premium:'溢价（结算币种）',deal:'成交价（结算币种）',rate:'汇率（1 续费币种 = ? 结算币种）',remain:'剩余价值',days:'剩余天数',pct:'周期进度',perDay:'每日成本',perMonth:'每月成本',premiumPct:'溢价率',dealOut:'成交价',copy:'复制交易文本',copied:'已复制',daysUnit:' 天',rateLive:'Google Finance 实时汇率 · ',rateCache:'（缓存5分钟）',rateFail:'汇率获取失败，请手动填写汇率',themeSystem:'跟随系统',themeLight:'亮色',themeDark:'暗色',copyText:(a,b,c,d,e,f)=>`续费 ${a} ${b}，到期 ${c}，剩余 ${d}，剩余价值 ${e}，成交价 ${f}`,monthly:'月付',quarterly:'季付',semi:'半年付',yearly:'年付',biennial:'两年付',triennial:'三年付',once:'一次性',custom:'自定义天数',more:'更多'},
-en:{title:'VPS Remaining Value Calculator',sub:'Rates: Google Finance live · by Alilang',price:'Renewal price',cycle:'Billing cycle',customDays:'Cycle days',expiry:'Expiry date',trade:'Trade date',settle:'Settlement currency',premium:'Premium (settlement)',deal:'Deal price (settlement)',rate:'Rate (1 renewal currency = ? settlement)',remain:'Remaining value',days:'Days remaining',pct:'Cycle progress',perDay:'Daily cost',perMonth:'Monthly cost',premiumPct:'Premium rate',dealOut:'Deal price',copy:'Copy trade text',copied:'Copied',daysUnit:' days',rateLive:'Google Finance live rate · ',rateCache:' (5-min cache)',rateFail:'Rate fetch failed, enter rate manually',themeSystem:'System',themeLight:'Light',themeDark:'Dark',copyText:(a,b,c,d,e,f)=>`Renewal ${a} ${b}, expiry ${c}, remaining ${d}, remaining value ${e}, deal price ${f}`,monthly:'Monthly',quarterly:'Quarterly',semi:'Semi-annual',yearly:'Yearly',biennial:'Biennial',triennial:'Triennial',once:'One-time',custom:'Custom days',more:'More'}};
+const I18N={zh:{title:'VPS 剩余价值计算器',sub:'汇率：Google Finance 实时 · 作者 Alilang',price:'续费价格',cycle:'续费周期',customDays:'周期天数',expiry:'到期日期',trade:'交易日期',settle:'结算币种',premium:'溢价（结算币种）',deal:'成交价（结算币种）',rate:'汇率（1 续费币种 = ? 结算币种）',remain:'剩余价值',days:'剩余天数',pct:'周期进度',perDay:'每日成本',perMonth:'每月成本',premiumPct:'溢价率',dealOut:'成交价',copy:'复制交易文本',copied:'已复制',daysUnit:' 天',rateLive:'Google Finance 实时汇率 · ',rateCache:'（缓存5分钟）',rateFail:'汇率获取失败，请手动填写汇率',themeSystem:'跟随系统',themeLight:'亮色',themeDark:'暗色',copyText:(a,b,c,d,e,f)=>`续费 ${a} ${b}，到期 ${c}，剩余 ${d}，剩余价值 ${e}，成交价 ${f}`,monthly:'月付',quarterly:'季付',semi:'半年付',yearly:'年付',biennial:'两年付',triennial:'三年付',once:'一次性',custom:'自定义天数',more:'更多',fee:'中介费（结算币种）',feeWho:'中介费承担',feeSeller:'卖家付',feeBuyer:'买家付',feeSplit:'平摊',buyerPay:'买家实付',sellerGet:'卖家实收'},
+en:{title:'VPS Remaining Value Calculator',sub:'Rates: Google Finance live · by Alilang',price:'Renewal price',cycle:'Billing cycle',customDays:'Cycle days',expiry:'Expiry date',trade:'Trade date',settle:'Settlement currency',premium:'Premium (settlement)',deal:'Deal price (settlement)',rate:'Rate (1 renewal currency = ? settlement)',remain:'Remaining value',days:'Days remaining',pct:'Cycle progress',perDay:'Daily cost',perMonth:'Monthly cost',premiumPct:'Premium rate',dealOut:'Deal price',copy:'Copy trade text',copied:'Copied',daysUnit:' days',rateLive:'Google Finance live rate · ',rateCache:' (5-min cache)',rateFail:'Rate fetch failed, enter rate manually',themeSystem:'System',themeLight:'Light',themeDark:'Dark',copyText:(a,b,c,d,e,f)=>`Renewal ${a} ${b}, expiry ${c}, remaining ${d}, remaining value ${e}, deal price ${f}`,monthly:'Monthly',quarterly:'Quarterly',semi:'Semi-annual',yearly:'Yearly',biennial:'Biennial',triennial:'Triennial',once:'One-time',custom:'Custom days',more:'More',fee:'Broker fee (settlement)',feeWho:'Fee paid by',feeSeller:'Seller',feeBuyer:'Buyer',feeSplit:'Split',buyerPay:'Buyer pays',sellerGet:'Seller receives'}};
 let lang=localStorage.getItem('lang')||(navigator.language.startsWith('zh')?'zh':'en');
 function applyLang(){document.documentElement.lang=lang==='zh'?'zh-CN':'en';document.title=I18N[lang].title;
  document.querySelectorAll('[data-i18n]').forEach(e=>{const v=I18N[lang][e.dataset.i18n];if(v)e.textContent=v});
@@ -107,16 +115,21 @@ function calc(){
  $('perMonth').textContent=daysCycle?fmt(price*rate/daysCycle*30,settle):'—';
  $('premiumPct').textContent=remain?(premium/remain*100).toFixed(1)+'%':'—';
  $('dealOut').textContent=fmt(deal,settle);
+ const fee=+$('fee').value||0,who=document.querySelector('input[name=feeR]:checked').value;
+ const bFee=who==='buyer'?fee:who==='split'?fee/2:0,sFee=who==='seller'?fee:who==='split'?fee/2:0;
+ $('buyerPay').textContent=fmt(deal+bFee,settle);$('sellerGet').textContent=fmt(deal-sFee,settle);
 }
 $('premium').addEventListener('input',()=>{dealManual=false;calc()});
 $('deal').addEventListener('input',()=>{dealManual=true;const r=parseFloat($('remain').textContent.replace(/[^0-9.]/g,''))||0;$('premium').value=((+$('deal').value||0)-r).toFixed(2);calc()});
 $('rate').addEventListener('input',()=>{rateManual=true;calc()});
-for(const id of['price','cur','cycle','customDays','expiry','trade','settle'])
+for(const id of['price','cur','cycle','customDays','expiry','trade','settle','fee'])
  $(id).addEventListener('input',()=>{if(id==='cur'||id==='settle'){rateManual=false;autoRate()}calc()});
 $('copy').onclick=async()=>{const t=I18N[lang].copyText($('price').value,$('cur').value,$('expiry').value,$('days').textContent,$('remain').textContent,$('dealOut').textContent);
  try{await navigator.clipboard.writeText(t);$('copy').textContent=I18N[lang].copied}catch(e){prompt('Copy:',t)}};
+document.querySelectorAll('input[name=feeR]').forEach(r=>r.addEventListener('change',calc));
 document.querySelectorAll('input[name=cycleR]').forEach(r=>r.addEventListener('change',()=>{$('cycle').value=r.value;calc()}));
-$('cycle').addEventListener('change',()=>{document.querySelectorAll('input[name=cycleR]').forEach(r=>r.checked=r.value===$('cycle').value)});
+$('cycle').addEventListener('change',()=>{document.querySelectorAll('input[name=feeR]').forEach(r=>r.addEventListener('change',calc));
+document.querySelectorAll('input[name=cycleR]').forEach(r=>r.checked=r.value===$('cycle').value)});
 $('cycle').value='365';
 fetch('/api/rates').then(r=>r.json()).then(d=>{rates=d.rates;autoRate();calc();
  window._rateTime=d.time;$('rateNote').textContent=I18N[lang].rateLive+new Date(d.time).toLocaleString(lang==='zh'?'zh-CN':'en-US')+I18N[lang].rateCache})
