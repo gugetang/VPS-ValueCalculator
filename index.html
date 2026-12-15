@@ -122,14 +122,13 @@ function calc(){
 $('premium').addEventListener('input',()=>{dealManual=false;calc()});
 $('deal').addEventListener('input',()=>{dealManual=true;const r=parseFloat($('remain').textContent.replace(/[^0-9.]/g,''))||0;$('premium').value=((+$('deal').value||0)-r).toFixed(2);calc()});
 $('rate').addEventListener('input',()=>{rateManual=true;calc()});
-for(const id of['price','cur','cycle','customDays','expiry','trade','settle','fee'])
+for(const id of['price','cur','customDays','expiry','trade','settle','fee'])
  $(id).addEventListener('input',()=>{if(id==='cur'||id==='settle'){rateManual=false;autoRate()}calc()});
 $('copy').onclick=async()=>{const t=I18N[lang].copyText($('price').value,$('cur').value,$('expiry').value,$('days').textContent,$('remain').textContent,$('dealOut').textContent);
  try{await navigator.clipboard.writeText(t);$('copy').textContent=I18N[lang].copied}catch(e){prompt('Copy:',t)}};
 document.querySelectorAll('input[name=feeR]').forEach(r=>r.addEventListener('change',calc));
 document.querySelectorAll('input[name=cycleR]').forEach(r=>r.addEventListener('change',()=>{cycleVal=+r.value;$('cycle').value='';$('cycle').classList.remove('filled');calc()}));
-$('cycle').addEventListener('change',()=>{document.querySelectorAll('input[name=feeR]').forEach(r=>r.addEventListener('change',calc));
-document.querySelectorAll('input[name=cycleR]').forEach(r=>r.checked=r.value===$('cycle').value)});
+$('cycle').addEventListener('change',()=>{if($('cycle').value==='')return;cycleVal=+$('cycle').value;let m=false;document.querySelectorAll('input[name=cycleR]').forEach(r=>{r.checked=r.value===$('cycle').value;if(r.checked)m=true});$('cycle').classList.toggle('filled',!m);if(m)$('cycle').value='';calc()});
 $('cycle').value='';
 fetch('/api/rates').then(r=>r.json()).then(d=>{rates=d.rates;autoRate();calc();
  window._rateTime=d.time;$('rateNote').textContent=I18N[lang].rateLive+new Date(d.time).toLocaleString(lang==='zh'?'zh-CN':'en-US')+I18N[lang].rateCache})
