@@ -10,9 +10,9 @@ docker run -d --name vps-value-calc --restart unless-stopped -p 6699:6699 vps-va
 或用 Compose（docker-compose.yml）：
 ```yaml
 services:
-  VPS-Value-Calculator:
-    image: ghcr.io/gugetang/vps-value-calculator:latest
-    container_name: VPS-Value-Calculator
+  VPS-ValueCalculator:
+    image: ghcr.io/gugetang/vps-valuecalculator:latest
+    container_name: VPS-ValueCalculator
     restart: unless-stopped
     init: true
     ports:

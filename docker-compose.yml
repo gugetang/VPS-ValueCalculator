@@ -1,7 +1,7 @@
 services:
-  VPS-Value-Calculator:
-    image: ghcr.io/gugetang/vps-value-calculator:latest
-    container_name: VPS-Value-Calculator
+  VPS-ValueCalculator:
+    image: ghcr.io/gugetang/vps-valuecalculator:latest
+    container_name: VPS-ValueCalculator
     restart: unless-stopped
     init: true
     ports:
