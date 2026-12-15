@@ -110,6 +110,13 @@ func loadAdmin() (string,string) { b,err:=os.ReadFile(adminFile()); if err!=nil 
  var a struct{Email,Hash string}; json.Unmarshal(b,&a); return a.Email,a.Hash }
 func hashPass(email,pass string) string { h:=sha256.Sum256([]byte(email+":"+pass)); return hex.EncodeToString(h[:]) }
 
+
+type siteSettings struct { Name string `json:"name"`; Color int `json:"color"`; ApiURL string `json:"apiUrl"`; ApiKey string `json:"apiKey,omitempty"` }
+func settingsFile() string { d:=os.Getenv("DATA_DIR"); if d=="" {d="/data"}; return d+"/settings.json" }
+func loadSettings() siteSettings { var st siteSettings; b,err:=os.ReadFile(settingsFile()); if err==nil { json.Unmarshal(b,&st) }; return st }
+func validToken(r *http.Request) bool { email,hash:=loadAdmin(); if email!="" { return r.Header.Get("X-Token")==hash }
+ u,p:=os.Getenv("LOGIN_USER"),os.Getenv("LOGIN_PASS"); if u=="" {return false}; return r.Header.Get("X-Token")==hashPass(u,p) }
+
 func main() {
 
 	http.HandleFunc("/api/auth-status", func(w http.ResponseWriter, r *http.Request) {
@@ -145,6 +152,17 @@ func main() {
 		h := sha256.Sum256([]byte(u + ":" + p))
 		json.NewEncoder(w).Encode(map[string]string{"token": hex.EncodeToString(h[:])})
 	})
+
+	http.HandleFunc("/api/settings", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method == http.MethodGet { st:=loadSettings(); st.ApiKey=""; json.NewEncoder(w).Encode(st); return }
+		if !validToken(r) { w.WriteHeader(401); json.NewEncoder(w).Encode(map[string]string{"error":"未登录"}); return }
+		var st siteSettings; json.NewDecoder(r.Body).Decode(&st)
+		old:=loadSettings(); if st.ApiKey=="" { st.ApiKey=old.ApiKey }
+		os.MkdirAll(strings.TrimSuffix(settingsFile(),"/settings.json"),0700)
+		b,_:=json.Marshal(st); os.WriteFile(settingsFile(),b,0600)
+		st.ApiKey=""; json.NewEncoder(w).Encode(st)
+	})
 	http.HandleFunc("/api/rates", func(w http.ResponseWriter, r *http.Request) {
 		rates, t, err := fetchRates()
 		w.Header().Set("Content-Type", "application/json")
@@ -164,7 +182,7 @@ func main() {
 			json.NewEncoder(w).Encode(map[string]string{"error": "POST only"})
 			return
 		}
-		key := r.Header.Get("X-Nodeimage-Key"); if key=="" { key = os.Getenv("NODEIMAGE_API_KEY") }
+		key := loadSettings().ApiKey; if key=="" { key = os.Getenv("NODEIMAGE_API_KEY") }
 		if key == "" {
 			w.WriteHeader(http.StatusServiceUnavailable)
 			json.NewEncoder(w).Encode(map[string]string{"error": "NODEIMAGE_API_KEY not set"})
@@ -214,7 +232,7 @@ func main() {
 		pw, _ := mw.CreateFormFile("image", "image"+ext)
 		pw.Write(data)
 		mw.Close()
-		apiURL := r.Header.Get("X-Nodeimage-Url"); if apiURL=="" { apiURL = "https://api.nodeimage.com/api/upload" }
+		apiURL := loadSettings().ApiURL; if apiURL=="" { apiURL = "https://api.nodeimage.com/api/upload" }
 		req, _ := http.NewRequest("POST", apiURL, &buf)
 		req.Header.Set("X-API-Key", key)
 		req.Header.Set("Content-Type", mw.FormDataContentType())

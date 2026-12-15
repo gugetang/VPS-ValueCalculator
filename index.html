@@ -91,7 +91,7 @@ html[data-theme=dark] .menu{background:rgba(15,23,42,.95)}.menu button{display:f
 
 const $=id=>document.getElementById(id);
 const COLORS=[['#16a34a','#22c55e','34,197,94'],['#007aff','#007aff','0,122,255'],['#ffffff','#e5e7eb','229,231,235'],['#a2845e','#a2845e','162,132,94'],['#af52de','#af52de','175,82,222'],['#ff2d92','#ff2d92','255,45,146'],['#ff9500','#ff9500','255,149,0'],['#34c759','#34c759','52,199,89']];
-let settings=JSON.parse(localStorage.getItem('settings')||'{}');
+let settings={};fetch('/api/settings').then(r=>r.json()).then(st=>{settings=st;applySettings()}).catch(()=>{});
 function applySettings(){if(settings.name){document.querySelector('h1').textContent=settings.name;document.title=settings.name}
  const c=COLORS[settings.color||0];document.documentElement.style.setProperty('--accent',c[0]);document.documentElement.style.setProperty('--accent2',c[1]);document.documentElement.style.setProperty('--accent-rgb',c[2])}
 applySettings();
@@ -106,7 +106,7 @@ $('setBtn').onclick=async()=>{const st=await fetch('/api/auth-status').then(r=>r
   const r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({User:u,Pass:p})});
   if(!r.ok){alert('用户名或密码错误');return}sessionStorage.setItem('loginToken',(await r.json()).token)}$('setName').value=settings.name||document.querySelector('h1').textContent;$('setApiUrl').value=settings.apiUrl||'';$('setApiKey').value=settings.apiKey||'';$('setModal').hidden=false};
 $('setCancel').onclick=()=>$('setModal').hidden=true;
-$('setSave').onclick=()=>{settings={name:$('setName').value.trim(),apiUrl:$('setApiUrl').value.trim(),apiKey:$('setApiKey').value.trim(),color:pickColor};localStorage.setItem('settings',JSON.stringify(settings));applySettings();$('setModal').hidden=true};
+$('setSave').onclick=async()=>{settings={name:$('setName').value.trim(),apiUrl:$('setApiUrl').value.trim(),apiKey:$('setApiKey').value.trim(),color:pickColor};const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json','X-Token':sessionStorage.getItem('loginToken')||''},body:JSON.stringify(settings)});if(!r.ok){alert('保存失败，未登录');return}settings=await r.json();applySettings();$('setModal').hidden=true};
 const CURS=['CNY','USD','EUR','GBP','JPY','HKD','TWD','AUD','CAD','SGD','CHF','KRW'];
 const SYM={CNY:'¥',USD:'$',EUR:'€',GBP:'£',JPY:'¥',HKD:'HK$',TWD:'NT$',AUD:'A$',CAD:'C$',SGD:'S$',CHF:'CHF ',KRW:'₩'};
 let rates=null,rateManual=false,dealManual=false,cycleVal=365;
@@ -172,7 +172,7 @@ applyLang();calc();
 async function shotBlob(){const c=await html2canvas(document.querySelector('.grid'),{scale:2,useCORS:true,backgroundColor:null});return new Promise(r=>c.toBlob(r,'image/png'))}
 $('shotDown').onclick=async()=>{const b=await shotBlob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='vps-value.png';a.click()};
 $('shotCopy').onclick=async e=>{try{const b=await shotBlob();const fd=new FormData();fd.append('image',b,'vps-value.png');
- const r=await fetch('/api/upload',{method:'POST',body:fd,headers:{...(settings.apiKey?{'X-Nodeimage-Key':settings.apiKey}:{}) ,...(settings.apiUrl?{'X-Nodeimage-Url':settings.apiUrl}:{})}});const j=await r.json();
+ const r=await fetch('/api/upload',{method:'POST',body:fd,headers:{}});const j=await r.json();
  const url=(j.links&&j.links.direct)||j.url||j.link||(j.data&&(j.data.url||j.data.link))||'';
  if(!url)throw new Error(JSON.stringify(j));
  const L=j.links||{};const rows=[['原图链接',L.direct||url],['Markdown',L.markdown||('![]('+url+')')],['Html',L.html||('<img src="'+url+'">')],['BBcode',L.bbcode||('[img]'+url+'[/img]')]];
