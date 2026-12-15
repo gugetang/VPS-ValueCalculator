@@ -2,7 +2,7 @@
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:linear-gradient(135deg,#dbeafe,#e0e7ff 45%,#fae8ff);color:#111827}
 .wrap{max-width:1080px;margin:0 auto;padding:28px 16px}h1{font-size:26px;margin:0 0 4px}.sub{color:#6b7280;font-size:13px;margin-bottom:18px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.grid>*{min-width:0}body{overflow-x:hidden}@media(max-width:760px){.grid{grid-template-columns:1fr}.row{grid-template-columns:1fr 1fr}.wrap{padding:18px 12px}}
 .card{background:rgba(255,255,255,.55);backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);border:1px solid rgba(34,197,94,.55);border-radius:16px;padding:20px;box-shadow:0 8px 32px rgba(15,23,42,.10)}
 .result{background:linear-gradient(160deg,rgba(22,163,74,.72),rgba(16,185,129,.62));color:#fff}
 label{display:block;font-size:13px;color:#6b7280;margin:14px 0 6px}label:first-child{margin-top:0}
@@ -68,6 +68,19 @@ const today=new Date(),iso=d=>d.toISOString().slice(0,10);
 $('trade').value=iso(today);
 let bf=new Date(today.getFullYear(),10,29);if(bf<=today)bf=new Date(today.getFullYear()+1,10,28);
 $('expiry').value=iso(bf);
+const I18N={zh:{title:'VPS 剩余价值计算器',sub:'汇率：Google Finance 实时 · 作者 Alilang',price:'续费价格',cycle:'续费周期',customDays:'周期天数',expiry:'到期日期',trade:'交易日期',settle:'结算币种',premium:'溢价（结算币种）',deal:'成交价（结算币种）',rate:'汇率（1 续费币种 = ? 结算币种，可改）',remain:'剩余价值',days:'剩余天数',pct:'周期进度',perDay:'每日成本',perMonth:'每月成本',premiumPct:'溢价率',dealOut:'成交价',copy:'复制交易文本',copied:'已复制',daysUnit:' 天',rateLive:'Google Finance 实时汇率 · ',rateCache:'（缓存5分钟）',rateFail:'汇率获取失败，请手动填写汇率',themeSystem:'跟随系统',themeLight:'亮色',themeDark:'暗色',copyText:(a,b,c,d,e,f)=>`续费 ${a} ${b}，到期 ${c}，剩余 ${d}，剩余价值 ${e}，成交价 ${f}`,monthly:'月付',quarterly:'季付',semi:'半年付',yearly:'年付',biennial:'两年付',triennial:'三年付',once:'一次性',custom:'自定义天数'},
+en:{title:'VPS Remaining Value Calculator',sub:'Rates: Google Finance live · by Alilang',price:'Renewal price',cycle:'Billing cycle',customDays:'Cycle days',expiry:'Expiry date',trade:'Trade date',settle:'Settlement currency',premium:'Premium (settlement)',deal:'Deal price (settlement)',rate:'Rate (1 renewal currency = ? settlement, editable)',remain:'Remaining value',days:'Days remaining',pct:'Cycle progress',perDay:'Daily cost',perMonth:'Monthly cost',premiumPct:'Premium rate',dealOut:'Deal price',copy:'Copy trade text',copied:'Copied',daysUnit:' days',rateLive:'Google Finance live rate · ',rateCache:' (5-min cache)',rateFail:'Rate fetch failed, enter rate manually',themeSystem:'System',themeLight:'Light',themeDark:'Dark',copyText:(a,b,c,d,e,f)=>`Renewal ${a} ${b}, expiry ${c}, remaining ${d}, remaining value ${e}, deal price ${f}`,monthly:'Monthly',quarterly:'Quarterly',semi:'Semi-annual',yearly:'Yearly',biennial:'Biennial',triennial:'Triennial',once:'One-time',custom:'Custom days'}};
+let lang=localStorage.getItem('lang')||(navigator.language.startsWith('zh')?'zh':'en');
+function applyLang(){document.documentElement.lang=lang==='zh'?'zh-CN':'en';document.title=I18N[lang].title;
+ document.querySelectorAll('[data-i18n]').forEach(e=>{const v=I18N[lang][e.dataset.i18n];if(v)e.textContent=v});
+ $('langBtn').textContent=lang==='zh'?'EN':'中文';localStorage.setItem('lang',lang)}
+$('langBtn').onclick=()=>{lang=lang==='zh'?'en':'zh';applyLang()};
+let theme=localStorage.getItem('theme')||'system';
+function applyTheme(){if(theme==='system')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=theme;
+ $('themeBtn').textContent=I18N[lang][theme==='system'?'themeSystem':theme==='light'?'themeLight':'themeDark'];localStorage.setItem('theme',theme)}
+$('themeBtn').onclick=()=>{theme=theme==='system'?'light':theme==='light'?'dark':'system';applyTheme()};
+const _applyLang=applyLang;applyLang=function(){_applyLang();applyTheme();calc();
+ if(window._rateTime)$('rateNote').textContent=I18N[lang].rateLive+new Date(window._rateTime).toLocaleString(lang==='zh'?'zh-CN':'en-US')+I18N[lang].rateCache};
 function fmt(v,c){return SYM[c]+v.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2})}
 function autoRate(){if(!rates)return;const r=rates[$('cur').value]/rates[$('settle').value];if(!rateManual)$('rate').value=r.toPrecision(8)}
 function calc(){
@@ -98,19 +111,5 @@ $('copy').onclick=async()=>{const t=I18N[lang].copyText($('price').value,$('cur'
 fetch('/api/rates').then(r=>r.json()).then(d=>{rates=d.rates;autoRate();calc();
  window._rateTime=d.time;$('rateNote').textContent=I18N[lang].rateLive+new Date(d.time).toLocaleString(lang==='zh'?'zh-CN':'en-US')+I18N[lang].rateCache})
  .catch(()=>{$('rateNote').textContent=I18N[lang].rateFail;calc()});
-calc();
-const I18N={zh:{title:'VPS 剩余价值计算器',sub:'汇率：Google Finance 实时 · 作者 Alilang',price:'续费价格',cycle:'续费周期',customDays:'周期天数',expiry:'到期日期',trade:'交易日期',settle:'结算币种',premium:'溢价（结算币种）',deal:'成交价（结算币种）',rate:'汇率（1 续费币种 = ? 结算币种，可改）',remain:'剩余价值',days:'剩余天数',pct:'周期进度',perDay:'每日成本',perMonth:'每月成本',premiumPct:'溢价率',dealOut:'成交价',copy:'复制交易文本',copied:'已复制',daysUnit:' 天',rateLive:'Google Finance 实时汇率 · ',rateCache:'（缓存5分钟）',rateFail:'汇率获取失败，请手动填写汇率',themeSystem:'跟随系统',themeLight:'亮色',themeDark:'暗色',copyText:(a,b,c,d,e,f)=>`续费 ${a} ${b}，到期 ${c}，剩余 ${d}，剩余价值 ${e}，成交价 ${f}`,monthly:'月付',quarterly:'季付',semi:'半年付',yearly:'年付',biennial:'两年付',triennial:'三年付',once:'一次性',custom:'自定义天数'},
-en:{title:'VPS Remaining Value Calculator',sub:'Rates: Google Finance live · by Alilang',price:'Renewal price',cycle:'Billing cycle',customDays:'Cycle days',expiry:'Expiry date',trade:'Trade date',settle:'Settlement currency',premium:'Premium (settlement)',deal:'Deal price (settlement)',rate:'Rate (1 renewal currency = ? settlement, editable)',remain:'Remaining value',days:'Days remaining',pct:'Cycle progress',perDay:'Daily cost',perMonth:'Monthly cost',premiumPct:'Premium rate',dealOut:'Deal price',copy:'Copy trade text',copied:'Copied',daysUnit:' days',rateLive:'Google Finance live rate · ',rateCache:' (5-min cache)',rateFail:'Rate fetch failed, enter rate manually',themeSystem:'System',themeLight:'Light',themeDark:'Dark',copyText:(a,b,c,d,e,f)=>`Renewal ${a} ${b}, expiry ${c}, remaining ${d}, remaining value ${e}, deal price ${f}`,monthly:'Monthly',quarterly:'Quarterly',semi:'Semi-annual',yearly:'Yearly',biennial:'Biennial',triennial:'Triennial',once:'One-time',custom:'Custom days'}};
-let lang=localStorage.getItem('lang')||(navigator.language.startsWith('zh')?'zh':'en');
-function applyLang(){document.documentElement.lang=lang==='zh'?'zh-CN':'en';document.title=I18N[lang].title;
- document.querySelectorAll('[data-i18n]').forEach(e=>{const v=I18N[lang][e.dataset.i18n];if(v)e.textContent=v});
- $('langBtn').textContent=lang==='zh'?'EN':'中文';localStorage.setItem('lang',lang)}
-$('langBtn').onclick=()=>{lang=lang==='zh'?'en':'zh';applyLang()};
-let theme=localStorage.getItem('theme')||'system';
-function applyTheme(){if(theme==='system')document.documentElement.removeAttribute('data-theme');else document.documentElement.dataset.theme=theme;
- $('themeBtn').textContent=I18N[lang][theme==='system'?'themeSystem':theme==='light'?'themeLight':'themeDark'];localStorage.setItem('theme',theme)}
-$('themeBtn').onclick=()=>{theme=theme==='system'?'light':theme==='light'?'dark':'system';applyTheme()};
-const _applyLang=applyLang;applyLang=function(){_applyLang();applyTheme();calc();
- if(window._rateTime)$('rateNote').textContent=I18N[lang].rateLive+new Date(window._rateTime).toLocaleString(lang==='zh'?'zh-CN':'en-US')+I18N[lang].rateCache};
-applyLang();
+applyLang();calc();
 </script></body></html>
