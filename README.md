@@ -38,3 +38,14 @@ go run .  # 默认端口 6699，可用 PORT 环境变量改
 docker buildx build --platform linux/amd64,linux/arm64 -t <你的镜像名> --push .
 ```
 Go 单二进制，GitHub Actions 自动构建 amd64/arm64 多架构镜像。
+
+## 登录保护（可选）
+
+部署时设置环境变量 `LOGIN_USER` 和 `LOGIN_PASS`，打开设置需先登录；不设置则不登录。
+
+```yaml
+    environment:
+      - LOGIN_USER=admin
+      - LOGIN_PASS=your-password
+      - NODEIMAGE_API_KEY=your-key
+```

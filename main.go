@@ -2,6 +2,8 @@ package main
 
 import (
 	_ "embed"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"bytes"
 	"fmt"
@@ -103,6 +105,24 @@ func fetchRates() (map[string]float64, int64, error) {
 }
 
 func main() {
+
+	http.HandleFunc("/api/auth-status", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]bool{"loginRequired": os.Getenv("LOGIN_USER") != "" && os.Getenv("LOGIN_PASS") != ""})
+	})
+	http.HandleFunc("/api/login", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		var body struct{ User, Pass string }
+		json.NewDecoder(r.Body).Decode(&body)
+		u, p := os.Getenv("LOGIN_USER"), os.Getenv("LOGIN_PASS")
+		if u == "" || body.User != u || body.Pass != p {
+			w.WriteHeader(401)
+			json.NewEncoder(w).Encode(map[string]string{"error": "用户名或密码错误"})
+			return
+		}
+		h := sha256.Sum256([]byte(u + ":" + p))
+		json.NewEncoder(w).Encode(map[string]string{"token": hex.EncodeToString(h[:])})
+	})
 	http.HandleFunc("/api/rates", func(w http.ResponseWriter, r *http.Request) {
 		rates, t, err := fetchRates()
 		w.Header().Set("Content-Type", "application/json")
