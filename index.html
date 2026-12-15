@@ -55,8 +55,7 @@ html[data-theme=light] input,html[data-theme=light] select{background:rgba(255,2
 </div></div></div>
 <div class="row"><div><label data-i18n="rate">汇率（1 续费币种 = ? 结算币种）</label><input id="rate" type="number" step="any" readonly style="color:#16a34a;font-weight:700"></div>
 <div><label data-i18n="settle">结算币种</label><select id="settle"></select></div></div>
-<div class="note" id="rateNote" style="color:#16a34a">汇率获取中…</div><div id="imgLink" style="margin-top:10px;font-size:13px;word-break:break-all"></div>
-</section>
+<div class="note" id="rateNote" style="color:#16a34a">汇率获取中…</div></section>
 <section class="card result">
 <div class="lbl" data-i18n="remain">剩余价值</div><div class="big" id="remain">—</div>
 <div class="bar"><i id="bar" style="width:0%"></i></div>
@@ -69,7 +68,7 @@ html[data-theme=light] input,html[data-theme=light] select{background:rgba(255,2
 <div class="kv"><span data-i18n="buyerPay">买家实付</span><b id="buyerPay">—</b></div>
 <div class="kv"><span data-i18n="sellerGet">卖家实收</span><b id="sellerGet">—</b></div>
 <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px"><button id="copy" data-i18n="copy">复制文本</button><button id="shotCopy" data-i18n="shotCopy">复制图片</button><button id="shotDown" data-i18n="shotDown">下载图片</button></div>
-</section></div></div>
+</section></div><div id="imgLink" style="margin-top:14px;font-size:14px;word-break:break-all;text-align:center"></div></div>
 <script>
 const CURS=['CNY','USD','EUR','GBP','JPY','HKD','TWD','AUD','CAD','SGD','CHF','KRW'];
 const SYM={CNY:'¥',USD:'$',EUR:'€',GBP:'£',JPY:'¥',HKD:'HK$',TWD:'NT$',AUD:'A$',CAD:'C$',SGD:'S$',CHF:'CHF ',KRW:'₩'};
