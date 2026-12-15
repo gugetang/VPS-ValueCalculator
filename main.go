@@ -71,10 +71,21 @@ func imageExt(b []byte) string {
 func fetchRates() (map[string]float64, int64, error) {
 	mu.Lock()
 	defer mu.Unlock()
+	if cached == nil {
+		if r, t := loadRatesFromDisk(); r != nil {
+			cached, cachedAt = r, t
+		}
+	}
 	if cached != nil && time.Since(cachedAt) < 5*time.Minute {
 		return cached, cachedAt.UnixMilli(), nil
 	}
+	// Start from the last-known rates so a currency that fails to fetch
+	// (Google intermittently serves a bot-check page instead of the quote)
+	// keeps its previous value instead of disappearing.
 	rates := map[string]float64{"CNY": 1}
+	for k, v := range cached {
+		rates[k] = v
+	}
 	client := &http.Client{Timeout: 15 * time.Second}
 	for _, c := range currencies {
 		re := regexp.MustCompile(`"` + c + ` / CNY",3,null,\[([0-9.]+)`)
@@ -101,7 +112,34 @@ func fetchRates() (map[string]float64, int64, error) {
 	}
 	cached = rates
 	cachedAt = time.Now()
+	saveRatesToDisk(cached, cachedAt)
 	return cached, cachedAt.UnixMilli(), nil
+}
+
+func ratesFile() string { d := os.Getenv("DATA_DIR"); if d == "" { d = "/data" }; return d + "/rates.json" }
+
+func loadRatesFromDisk() (map[string]float64, time.Time) {
+	b, err := os.ReadFile(ratesFile())
+	if err != nil {
+		return nil, time.Time{}
+	}
+	var saved struct {
+		Rates map[string]float64 `json:"rates"`
+		Time  int64               `json:"time"`
+	}
+	if json.Unmarshal(b, &saved) != nil || len(saved.Rates) < 2 {
+		return nil, time.Time{}
+	}
+	return saved.Rates, time.UnixMilli(saved.Time)
+}
+
+func saveRatesToDisk(rates map[string]float64, t time.Time) {
+	b, err := json.Marshal(map[string]interface{}{"rates": rates, "time": t.UnixMilli()})
+	if err != nil {
+		return
+	}
+	os.MkdirAll(strings.TrimSuffix(ratesFile(), "/rates.json"), 0700)
+	os.WriteFile(ratesFile(), b, 0600)
 }
 
 
