@@ -169,6 +169,7 @@ $('deal').addEventListener('input',()=>{dealManual=true;const r=parseFloat($('re
 $('rate').addEventListener('input',()=>{rateManual=true;calc()});
 for(const id of['price','cur','customDays','expiry','trade','settle','fee'])
  $(id).addEventListener('input',()=>{if(id==='cur'||id==='settle'){rateManual=false;autoRate()}calc()});
+for(const id of['premium','fee'])$(id).addEventListener('focus',()=>{if($(id).value==='0')$(id).value='';},{once:true});
 $('copy').onclick=async()=>{const t=I18N[lang].copyText($('price').value,$('cur').value,$('expiry').value,$('days').textContent,$('remain').textContent,$('dealOut').textContent);
  try{await navigator.clipboard.writeText(t);$('copy').textContent=I18N[lang].copied}catch(e){prompt('Copy:',t)}};
 document.querySelectorAll('input[name=feeR]').forEach(r=>r.addEventListener('change',calc));
