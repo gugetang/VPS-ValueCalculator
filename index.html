@@ -180,7 +180,7 @@ $('cycle').value='';
 let _rateNext=0;
 function _rateNote(){if(window._rateTime)$('rateNote').textContent=I18N[lang].rateLive+Math.max(0,Math.ceil((_rateNext-Date.now())/1000))+I18N[lang].rateIn}
 function loadRates(){fetch('/api/rates').then(r=>r.json()).then(d=>{rates=d.rates;autoRate();calc();
- window._rateTime=d.time;_rateNext=Date.now()+300000;_rateNote()})
+ window._rateTime=d.time;_rateNext=new Date(d.time).getTime()+300000;_rateNote()})
  .catch(()=>{$('rateNote').textContent=I18N[lang].rateFail;_rateNext=Date.now()+60000;calc()})}
 setInterval(()=>{if(window._rateTime){if(Date.now()>=_rateNext)loadRates();else _rateNote()}},1000);
 loadRates();
