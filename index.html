@@ -105,7 +105,7 @@ const $=id=>document.getElementById(id);
 const COLORS=[['#34c759','#34c759','52,199,89'],['#007aff','#007aff','0,122,255'],['#a2845e','#a2845e','162,132,94'],['#af52de','#af52de','175,82,222'],['#ff2d92','#ff2d92','255,45,146']  ,['#ff9500','#ff9500','255,149,0'],['#4a6fa5','#4a6fa5','74,111,165']];
 let settings={};fetch('/api/settings').then(r=>r.json()).then(st=>{settings=st;applySettings()}).catch(()=>{});
 function applySettings(){if(settings.name){document.querySelector('h1').textContent=settings.name;document.title=settings.name}
- const c=COLORS[settings.color||0];document.documentElement.style.setProperty('--accent',c[0]);document.documentElement.style.setProperty('--accent2',c[1]);document.documentElement.style.setProperty('--accent-rgb',c[2]);try{localStorage.setItem('accentColor',settings.color||0)}catch(e){}}
+ if(settings.color!==undefined){const c=COLORS[settings.color||0];document.documentElement.style.setProperty('--accent',c[0]);document.documentElement.style.setProperty('--accent2',c[1]);document.documentElement.style.setProperty('--accent-rgb',c[2]);try{localStorage.setItem('accentColor',settings.color||0)}catch(e){}}}
 applySettings();
 $('swatches').innerHTML=COLORS.map((c,i)=>'<button data-i="'+i+'" style="width:18px;height:18px;border-radius:50%;margin:0;padding:0;background:'+c[0]+';border:2px solid '+(i===(settings.color||0)?'#111':'rgba(0,0,0,.15)')+'"></button>').join('');
 let pickColor=settings.color||0;
